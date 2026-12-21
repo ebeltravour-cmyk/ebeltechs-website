@@ -509,6 +509,187 @@
         }
 
         /* =========================================================
+           NEON QUOTE  (scoped to #quote — mirrors the neon login)
+        ========================================================= */
+        #quote {
+            --nl-1: #ffc83d;
+            --nl-2: #00e5ff;
+            --nl-3: #ff2bd6;
+            --nl-danger: #ff4d6d;
+            --nl-success: #3dffa2;
+            --nl-muted: #8d8a99;
+            --nl-text: #f4f1e8;
+            --nl-radius: 22px;
+            position: relative;
+            overflow: hidden;
+        }
+        #quote, #quote *, #quote *::before, #quote *::after { box-sizing: border-box; }
+
+        /* ---------- background ---------- */
+        #quote .nl-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+        #quote .nl-orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .4; animation: nl-float 14s ease-in-out infinite; }
+        #quote .nl-orb-1 { width: 420px; height: 420px; background: var(--nl-1); top: -120px; left: -100px; }
+        #quote .nl-orb-2 { width: 380px; height: 380px; background: var(--nl-2); bottom: -120px; right: -80px; animation-delay: -5s; }
+        #quote .nl-orb-3 { width: 300px; height: 300px; background: var(--nl-3); top: 40%; left: 55%; opacity: .22; animation-delay: -9s; }
+        #quote .nl-grid {
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,200,61,.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,200,61,.06) 1px, transparent 1px);
+            background-size: 48px 48px;
+            -webkit-mask-image: radial-gradient(circle at center, #000 20%, transparent 75%);
+            mask-image: radial-gradient(circle at center, #000 20%, transparent 75%);
+        }
+
+        /* ---------- layout ---------- */
+        #quote .nl-wrap { position: relative; z-index: 1; width: 100%; padding: 0 16px; display: grid; place-items: center; }
+
+        /* ---------- card + rotating neon border ---------- */
+        #quote .nl-card {
+            position: relative; width: 100%; max-width: 680px;
+            padding: 36px 34px 30px;
+            border-radius: var(--nl-radius);
+            background: rgba(10, 10, 16, .88);
+            -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+            box-shadow: 0 0 40px rgba(255,200,61,.18), 0 25px 60px rgba(0,0,0,.6);
+            isolation: isolate; color: var(--nl-text);
+        }
+        #quote.active .nl-card { animation: nl-in .8s cubic-bezier(.2,.8,.2,1) both; }
+        #quote .nl-card::before,
+        #quote .nl-card::after {
+            content: ""; position: absolute; inset: 0; padding: 2px; border-radius: var(--nl-radius);
+            background: conic-gradient(from var(--nl-angle), var(--nl-1), var(--nl-2), var(--nl-3), var(--nl-1));
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+            animation: nl-spin 6s linear infinite; pointer-events: none;
+        }
+        #quote .nl-card::after { filter: blur(10px); opacity: .9; }
+
+        /* ---------- header ---------- */
+        #quote .nl-header { text-align: center; margin-bottom: 26px; }
+        #quote .nl-logo-ring {
+            width: 66px; height: 66px; margin: 0 auto 16px; display: grid; place-items: center; border-radius: 50%;
+            color: var(--nl-1); border: 2px solid var(--nl-1);
+            box-shadow: 0 0 14px var(--nl-1), inset 0 0 14px rgba(255,200,61,.35);
+            animation: nl-pulse 2.6s ease-in-out infinite;
+        }
+        #quote .nl-logo-ring svg { filter: drop-shadow(0 0 6px var(--nl-1)); }
+        #quote .nl-title {
+            font-family: 'Outfit', sans-serif; font-size: 2rem; font-weight: 800; letter-spacing: 1.5px; line-height: 1.2;
+            color: #fff8e1;
+            text-shadow: 0 0 6px #fff, 0 0 14px var(--nl-1), 0 0 28px var(--nl-1), 0 0 48px rgba(255,200,61,.6);
+            animation: nl-flicker 5s infinite;
+        }
+        #quote .nl-subtitle { margin-top: 8px; color: var(--nl-muted); font-size: .92rem; }
+
+        /* ---------- fields (floating labels) ---------- */
+        #quote .nl-row { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+        #quote .nl-field { position: relative; margin-bottom: 24px; }
+        #quote .nl-field input,
+        #quote .nl-field select,
+        #quote .nl-field textarea {
+            width: 100%; padding: 22px 16px 8px 16px;
+            font: inherit; font-size: 1rem; color: var(--nl-text);
+            background: rgba(255,255,255,.04);
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 12px; outline: none;
+            transition: border-color .25s, box-shadow .25s, background .25s;
+            color-scheme: dark;
+        }
+        #quote .nl-field textarea { resize: vertical; min-height: 120px; padding-top: 26px; }
+        #quote .nl-field select { appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238d8a99' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 14px center; }
+        #quote .nl-field select option { background: #14141d; color: var(--nl-text); }
+        #quote .nl-field label {
+            position: absolute; left: 16px; top: 16px; margin: 0;
+            color: var(--nl-muted); font-size: .95rem; font-weight: 400; text-transform: none; letter-spacing: 0;
+            pointer-events: none; transition: all .2s ease;
+        }
+        #quote .nl-field input:focus,
+        #quote .nl-field textarea:focus,
+        #quote .nl-field select:focus { border-color: var(--nl-2); background: rgba(255,255,255,.06); box-shadow: 0 0 0 1px var(--nl-2), 0 0 18px rgba(0,229,255,.45); }
+        #quote .nl-field input:focus + label,
+        #quote .nl-field input:not(:placeholder-shown) + label,
+        #quote .nl-field textarea:focus + label,
+        #quote .nl-field textarea:not(:placeholder-shown) + label,
+        #quote .nl-field.nl-static label {
+            top: 6px; font-size: .7rem; letter-spacing: .6px; color: var(--nl-2); text-shadow: 0 0 8px rgba(0,229,255,.7);
+        }
+        #quote .nl-field input:not(:placeholder-shown),
+        #quote .nl-field textarea:not(:placeholder-shown) { background: rgba(255,255,255,.06); }
+        #quote .nl-field input:invalid:not(:placeholder-shown):not(:focus),
+        #quote .nl-field textarea:invalid:not(:placeholder-shown):not(:focus) { border-color: var(--nl-danger); box-shadow: 0 0 16px rgba(255,77,109,.35); }
+        #quote .nl-field input:-webkit-autofill { -webkit-text-fill-color: var(--nl-text); box-shadow: 0 0 0 1000px #14141d inset; caret-color: var(--nl-text); }
+
+        /* ---------- upload zone ---------- */
+        #quote .nl-upload-label { display: block; margin-bottom: 8px; padding-left: 2px; font-size: .7rem; letter-spacing: .6px; text-transform: uppercase; color: var(--nl-2); text-shadow: 0 0 8px rgba(0,229,255,.5); }
+        #quote .drop-zone {
+            border: 2px dashed rgba(255,255,255,.18) !important; border-radius: 14px; background: rgba(255,255,255,.03);
+            transition: border-color .25s, box-shadow .25s, background .25s;
+        }
+        #quote .drop-zone:hover,
+        #quote .drop-zone.dragover { border-color: var(--nl-1) !important; background: rgba(255,200,61,.06) !important; box-shadow: 0 0 20px rgba(255,200,61,.25); }
+        #quote .drop-zone svg { color: var(--nl-1); filter: drop-shadow(0 0 6px var(--nl-1)); }
+        #quote #file-list { margin-bottom: 8px; }
+
+        /* ---------- neon buttons ---------- */
+        #quote .nl-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; }
+        #quote .nl-btn {
+            position: relative; width: 100%; padding: 15px 10px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            font: inherit; font-size: .85rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+            color: #07070b; border: 0; border-radius: 12px; cursor: pointer; overflow: hidden;
+            transition: transform .2s, box-shadow .3s, background-position .5s;
+        }
+        #quote .nl-btn:hover { transform: translateY(-2px); }
+        #quote .nl-btn:active { transform: translateY(0) scale(.99); }
+        #quote .nl-btn:focus-visible { outline: 2px solid var(--nl-2); outline-offset: 3px; }
+        #quote .nl-btn:disabled { cursor: not-allowed; opacity: .85; }
+        #quote .nl-btn svg { width: 16px; height: 16px; }
+        #quote .nl-btn-email {
+            background: linear-gradient(90deg, var(--nl-1), #ffe28a, var(--nl-1)); background-size: 200% 100%;
+            box-shadow: 0 0 18px rgba(255,200,61,.6), 0 0 40px rgba(255,200,61,.3);
+        }
+        #quote .nl-btn-email:hover { background-position: 100% 0; box-shadow: 0 0 26px var(--nl-1), 0 0 60px rgba(255,200,61,.5); }
+        #quote .nl-btn-wa {
+            color: #04130b; background: linear-gradient(90deg, #25D366, #7dffb0, #25D366); background-size: 200% 100%;
+            box-shadow: 0 0 18px rgba(37,211,102,.55), 0 0 40px rgba(37,211,102,.25);
+        }
+        #quote .nl-btn-wa:hover { background-position: 100% 0; box-shadow: 0 0 26px #25D366, 0 0 60px rgba(37,211,102,.45); }
+        #quote .nl-btn-ig {
+            color: #fff; background: linear-gradient(90deg, #7000FF, var(--nl-3), #ff9a3d); background-size: 200% 100%;
+            box-shadow: 0 0 18px rgba(255,43,214,.5), 0 0 40px rgba(112,0,255,.3);
+        }
+        #quote .nl-btn-ig:hover { background-position: 100% 0; box-shadow: 0 0 26px var(--nl-3), 0 0 60px rgba(255,43,214,.45); }
+        #quote .nl-note { margin-top: 18px; text-align: center; font-size: .82rem; color: var(--nl-muted); }
+
+        /* ---------- success state ---------- */
+        #quote .nl-done { text-align: center; padding: 18px 0 6px; }
+        #quote .nl-done-ring {
+            width: 72px; height: 72px; margin: 0 auto 18px; display: grid; place-items: center; border-radius: 50%;
+            color: var(--nl-success); border: 2px solid var(--nl-success);
+            box-shadow: 0 0 16px var(--nl-success), inset 0 0 16px rgba(61,255,162,.3);
+            animation: nl-pulse 2.6s ease-in-out infinite;
+        }
+        #quote .nl-done h3 { font-family: 'Outfit', sans-serif; font-size: 1.8rem; font-weight: 800; color: #fff8e1; text-shadow: 0 0 6px #fff, 0 0 18px var(--nl-success); margin-bottom: 10px; }
+        #quote .nl-done p { color: #cfcbd8; line-height: 1.7; margin-bottom: 22px; }
+        #quote .nl-link { background: none; border: 0; cursor: pointer; font: inherit; font-weight: 700; color: var(--nl-1); transition: text-shadow .2s; }
+        #quote .nl-link:hover { text-shadow: 0 0 10px var(--nl-1); text-decoration: underline; }
+
+        /* ---------- responsive / accessibility ---------- */
+        @media (max-width: 640px) {
+            #quote .nl-row { grid-template-columns: 1fr; }
+            #quote .nl-actions { grid-template-columns: 1fr; }
+            #quote .nl-card { padding: 30px 22px 24px; }
+            #quote .nl-title { font-size: 1.65rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #quote *, #quote *::before, #quote *::after { animation: none !important; transition: none !important; }
+        }
+
+        /* =========================================================
            ENHANCEMENTS  (animations + new sections)
            All classes are prefixed fx- so nothing clashes.
         ========================================================= */
@@ -1907,114 +2088,122 @@
             </div>
         </section>
 
-        <!-- QUOTE -->
+        <!-- QUOTE (neon) -->
         <section id="quote" class="page-section py-24">
-            <div class="max-w-3xl mx-auto px-6">
-                <div class="carousel-container">
-                    <img src="https://images.unsplash.com/photo-1558655146-d09347e92766?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Design Workspace" class="carousel-slide active">
-                    <img src="https://images.unsplash.com/photo-1600132806370-bf17e65e942f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Creative Meeting" class="carousel-slide">
-                    <img src="https://images.unsplash.com/photo-1561070791-2526d30994b5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Branding Presentation" class="carousel-slide">
-                    <div class="absolute bottom-4 left-0 right-0 flex justify-center gap-2 z-20">
-                        <div class="carousel-dot active" onclick="setSlide(0)"></div>
-                        <div class="carousel-dot" onclick="setSlide(1)"></div>
-                        <div class="carousel-dot" onclick="setSlide(2)"></div>
-                    </div>
-                </div>
 
-                <div class="glass-panel p-8 md:p-12 rounded-3xl animate-fade-in relative z-10 -mt-10 mx-4 md:mx-0">
-                    <div class="text-center mb-8">
-                        <h2 class="text-3xl font-display font-bold mb-2">Project <span class="text-electric-blue">Quotation</span></h2>
-                        <p class="text-gray-400 text-sm">Tell us about your project and we'll get back to you with a custom quote.</p>
-                    </div>
+            <!-- animated neon background (contained inside this section) -->
+            <div class="nl-bg" aria-hidden="true">
+                <span class="nl-orb nl-orb-1"></span>
+                <span class="nl-orb nl-orb-2"></span>
+                <span class="nl-orb nl-orb-3"></span>
+                <div class="nl-grid"></div>
+            </div>
 
-                    <form id="quote-form" enctype="multipart/form-data" class="space-y-6">
+            <div class="nl-wrap">
+                <div class="nl-card" id="q-card">
+
+                    <header class="nl-header">
+                        <div class="nl-logo-ring">
+                            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <path d="M14 2v6h6"/>
+                                <path d="M9 13h6M9 17h4"/>
+                            </svg>
+                        </div>
+                        <h2 class="nl-title">Project Quotation</h2>
+                        <p class="nl-subtitle">Tell us about your project and we'll get back to you with a custom quote.</p>
+                    </header>
+
+                    <form id="quote-form" enctype="multipart/form-data">
                         <input type="hidden" name="_subject" value="New Project Quotation from EBELTECHS Website!">
                         <input type="hidden" name="_captcha" value="false">
                         <input type="hidden" name="_template" value="table">
 
-                        <div class="grid md:grid-cols-2 gap-6">
-                            <div>
-                                <label class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Full Name *</label>
-                                <input type="text" id="q-name" name="Name" required class="w-full bg-black/40 border border-white/10 rounded-lg p-4 text-white focus:border-electric-blue outline-none transition-all" placeholder="John Doe">
+                        <div class="nl-row">
+                            <div class="nl-field">
+                                <input type="text" id="q-name" name="Name" placeholder=" " autocomplete="name" required>
+                                <label for="q-name">Full name *</label>
                             </div>
-                            <div>
-                                <label class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Email *</label>
-                                <input type="email" id="q-email" name="Email" required class="w-full bg-black/40 border border-white/10 rounded-lg p-4 text-white focus:border-electric-blue outline-none transition-all" placeholder="john@example.com">
+                            <div class="nl-field">
+                                <input type="email" id="q-email" name="Email" placeholder=" " autocomplete="email" required>
+                                <label for="q-email">Email address *</label>
                             </div>
                         </div>
 
-                        <div class="grid md:grid-cols-2 gap-6">
-                            <div>
-                                <label class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Phone (WhatsApp) *</label>
-                                <input type="tel" id="q-phone" name="Phone" required class="w-full bg-black/40 border border-white/10 rounded-lg p-4 text-white focus:border-electric-blue outline-none transition-all" placeholder="+254 7XX XXX XXX">
+                        <div class="nl-row">
+                            <div class="nl-field">
+                                <input type="tel" id="q-phone" name="Phone" placeholder=" " autocomplete="tel" required>
+                                <label for="q-phone">Phone (WhatsApp) *</label>
                             </div>
-                            <div>
-                                <label class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Service Required *</label>
-                                <select id="q-service" name="Service" required class="w-full bg-black/40 border border-white/10 rounded-lg p-4 text-white focus:border-electric-blue outline-none transition-all">
+                            <div class="nl-field nl-static">
+                                <select id="q-service" name="Service" required>
                                     <option value="">Select a service...</option>
-                                    <option value="Graphic Design">Graphic Design & Visual Communication</option>
-                                    <option value="Branding">Branding & Corporate Identity</option>
-                                    <option value="Web Design">Web Design & Development</option>
-                                    <option value="Multimedia">Multimedia Production & Digital Content</option>
-                                    <option value="Digital Marketing">Digital Marketing & Social Media</option>
-                                    <option value="Printing">Printing & Promotional Materials</option>
+                                    <option value="Graphic Design">Graphic Design &amp; Visual Communication</option>
+                                    <option value="Branding">Branding &amp; Corporate Identity</option>
+                                    <option value="Web Design">Web Design &amp; Development</option>
+                                    <option value="Multimedia">Multimedia Production &amp; Digital Content</option>
+                                    <option value="Digital Marketing">Digital Marketing &amp; Social Media</option>
+                                    <option value="Printing">Printing &amp; Promotional Materials</option>
                                 </select>
+                                <label for="q-service">Service required *</label>
+                            </div>
+                        </div>
+
+                        <div class="nl-field">
+                            <input type="text" id="q-title" name="Project_Title" placeholder=" " required>
+                            <label for="q-title">Project title * (e.g., Company Rebranding)</label>
+                        </div>
+
+                        <div class="nl-field">
+                            <textarea id="q-desc" name="Description" rows="4" placeholder=" " required></textarea>
+                            <label for="q-desc">Describe what you need in detail *</label>
+                        </div>
+
+                        <div class="nl-row">
+                            <div class="nl-field">
+                                <input type="number" id="q-budget" name="Budget" placeholder=" " min="0">
+                                <label for="q-budget">Budget (KSh) e.g., 15000</label>
+                            </div>
+                            <div class="nl-field nl-static">
+                                <input type="date" id="q-deadline" name="Deadline" placeholder=" ">
+                                <label for="q-deadline">Deadline</label>
                             </div>
                         </div>
 
                         <div>
-                            <label class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Project Title *</label>
-                            <input type="text" id="q-title" name="Project_Title" required class="w-full bg-black/40 border border-white/10 rounded-lg p-4 text-white focus:border-electric-blue outline-none transition-all" placeholder="e.g., Company Rebranding">
-                        </div>
-
-                        <div>
-                            <label class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Description *</label>
-                            <textarea id="q-desc" name="Description" rows="4" required class="w-full bg-black/40 border border-white/10 rounded-lg p-4 text-white focus:border-electric-blue outline-none transition-all" placeholder="Explain what you need in detail..."></textarea>
-                        </div>
-
-                        <div class="grid md:grid-cols-2 gap-6">
-                            <div>
-                                <label class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Budget (KSh)</label>
-                                <input type="number" id="q-budget" name="Budget" class="w-full bg-black/40 border border-white/10 rounded-lg p-4 text-white focus:border-electric-blue outline-none transition-all" placeholder="e.g., 15000">
-                            </div>
-                            <div>
-                                <label class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Deadline</label>
-                                <input type="date" id="q-deadline" name="Deadline" class="w-full bg-black/40 border border-white/10 rounded-lg p-4 text-white focus:border-electric-blue outline-none transition-all [color-scheme:dark]">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Reference Files</label>
+                            <span class="nl-upload-label">Reference files</span>
                             <input type="file" id="file-input" name="Attachment" multiple class="hidden">
-                            <div id="drop-zone" class="drop-zone border-2 border-dashed border-white/20 rounded-lg p-6 text-center hover:border-electric-blue transition-colors cursor-pointer relative">
-                                <i data-lucide="upload-cloud" class="w-8 h-8 mx-auto mb-2 text-gray-400 pointer-events-none"></i>
-                                <p class="text-sm text-gray-400 pointer-events-none">Click to upload or drag files here</p>
-                                <p class="text-xs text-gray-600 mt-1 pointer-events-none">(Max 4MB per file)</p>
+                            <div id="drop-zone" class="drop-zone p-6 text-center cursor-pointer relative">
+                                <i data-lucide="upload-cloud" class="w-8 h-8 mx-auto mb-2 pointer-events-none"></i>
+                                <p class="text-sm text-gray-300 pointer-events-none">Click to upload or drag files here</p>
+                                <p class="text-xs text-gray-500 mt-1 pointer-events-none">(Max 4MB per file)</p>
                             </div>
                             <div id="file-list" class="mt-3 space-y-2 text-sm text-gray-300"></div>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-4">
-                            <button type="button" onclick="submitViaEmail(event)" id="btn-email" class="w-full bg-electric-blue text-white py-4 rounded-lg font-bold hover:bg-blue-600 transition-all shadow-lg shadow-electric-blue/25 flex items-center justify-center gap-2 text-sm">
-                                <i data-lucide="mail" class="w-4 h-4"></i> Email
+                        <div class="nl-actions">
+                            <button type="button" onclick="submitViaEmail(event)" id="btn-email" class="nl-btn nl-btn-email">
+                                <i data-lucide="mail"></i> Email
                             </button>
-                            <button type="button" onclick="submitViaWhatsApp(event)" class="w-full bg-[#25D366] text-white py-4 rounded-lg font-bold hover:bg-[#128C7E] transition-all shadow-lg shadow-green-500/25 flex items-center justify-center gap-2 text-sm">
-                                <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp
+                            <button type="button" onclick="submitViaWhatsApp(event)" class="nl-btn nl-btn-wa">
+                                <i data-lucide="message-circle"></i> WhatsApp
                             </button>
-                            <button type="button" onclick="submitViaInstagram(event)" class="w-full bg-gradient-to-r from-purple-600 via-pink-600 to-orange-500 text-white py-4 rounded-lg font-bold hover:opacity-90 transition-all shadow-lg shadow-pink-500/25 flex items-center justify-center gap-2 text-sm">
-                                <i data-lucide="instagram" class="w-4 h-4"></i> Instagram
+                            <button type="button" onclick="submitViaInstagram(event)" class="nl-btn nl-btn-ig">
+                                <i data-lucide="instagram"></i> Instagram
                             </button>
                         </div>
+                        <p class="nl-note">Choose how you'd like to send your request.</p>
                     </form>
 
-                    <div id="quote-success" class="hidden text-center py-12">
-                        <div class="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4 text-green-400">
-                            <i data-lucide="check-circle" class="w-8 h-8"></i>
+                    <div id="quote-success" class="hidden nl-done">
+                        <div class="nl-done-ring">
+                            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                         </div>
-                        <h3 class="text-2xl font-bold mb-2">Success!</h3>
-                        <p id="success-message-text" class="text-gray-300 mb-6"></p>
-                        <button onclick="router('home')" class="text-electric-blue font-bold hover:underline">Back to Home</button>
+                        <h3>Success!</h3>
+                        <p id="success-message-text"></p>
+                        <button type="button" onclick="router('home')" class="nl-link">Back to Home</button>
                     </div>
+
                 </div>
             </div>
         </section>
@@ -3081,7 +3270,7 @@ Logo settings: rotation ${logoState.rot}°, scale ${logoState.scale}%, hue ${log
         }
 
         /* =========================================================
-           QUOTE CAROUSEL
+           QUOTE CAROUSEL (kept for compatibility — safe if absent)
         ========================================================= */
         let currentSlide = 0;
         const slides = document.querySelectorAll('.carousel-container .carousel-slide');
@@ -3513,7 +3702,7 @@ Logo settings: rotation ${logoState.rot}°, scale ${logoState.scale}%, hue ${log
             if (!reduceMotion && 'IntersectionObserver' in window) {
                 const targets = document.querySelectorAll([
                     '#home h2', '#home .glass-panel', '#home [class*="md:grid-cols-5"] > div', '.fx-stat', '.fx-faq-item',
-                    '#services h2', '#services .glass-panel', '#work h2', '#shop h2', '#quote h2'
+                    '#services h2', '#services .glass-panel', '#work h2', '#shop h2'
                 ].join(','));
                 const io = new IntersectionObserver((entries) => {
                     entries.forEach(en => {
@@ -3525,7 +3714,7 @@ Logo settings: rotation ${logoState.rot}°, scale ${logoState.scale}%, hue ${log
                     });
                 }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
                 targets.forEach(el => {
-                    if (el.closest('#login, #workspace, #creative-hub')) return;
+                    if (el.closest('#login, #quote, #workspace, #creative-hub')) return;
                     const sibs = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
                     el.style.transitionDelay = (Math.min(sibs, 6) * 90) + 'ms';
                     el.classList.add('fx-reveal');
