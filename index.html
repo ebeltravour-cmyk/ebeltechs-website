@@ -230,6 +230,283 @@
         .story-bg-slider.active {
             opacity: 1;
         }
+
+        /* =========================================================
+           NEON LOGIN  (all rules scoped to #login / nl- classes)
+           Re-theme by changing the 3 neon colours below.
+        ========================================================= */
+        @property --nl-angle {
+            syntax: "<angle>";
+            initial-value: 0deg;
+            inherits: false;
+        }
+
+        #login {
+            --nl-1: #ffc83d;   /* neon gold  */
+            --nl-2: #00e5ff;   /* neon cyan  */
+            --nl-3: #ff2bd6;   /* neon pink  */
+            --nl-danger: #ff4d6d;
+            --nl-success: #3dffa2;
+            --nl-muted: #8d8a99;
+            --nl-text: #f4f1e8;
+            --nl-radius: 22px;
+            position: relative;
+            overflow: hidden;
+        }
+        #login, #login *, #login *::before, #login *::after { box-sizing: border-box; }
+        #login.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ---------- background ---------- */
+        #login .nl-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+        #login .nl-orb {
+            position: absolute; border-radius: 50%;
+            filter: blur(90px); opacity: .4;
+            animation: nl-float 14s ease-in-out infinite;
+        }
+        #login .nl-orb-1 { width: 420px; height: 420px; background: var(--nl-1); top: -120px; left: -100px; }
+        #login .nl-orb-2 { width: 380px; height: 380px; background: var(--nl-2); bottom: -120px; right: -80px; animation-delay: -5s; }
+        #login .nl-orb-3 { width: 300px; height: 300px; background: var(--nl-3); top: 40%; left: 55%; opacity: .22; animation-delay: -9s; }
+        @keyframes nl-float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50%      { transform: translate(40px, -50px) scale(1.12); }
+        }
+        #login .nl-grid {
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,200,61,.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,200,61,.06) 1px, transparent 1px);
+            background-size: 48px 48px;
+            -webkit-mask-image: radial-gradient(circle at center, #000 20%, transparent 75%);
+            mask-image: radial-gradient(circle at center, #000 20%, transparent 75%);
+        }
+
+        /* ---------- layout ---------- */
+        #login .nl-wrap {
+            position: relative; z-index: 1;
+            width: 100%; padding: 0 16px;
+            display: grid; place-items: center;
+        }
+
+        /* ---------- card + rotating neon border ---------- */
+        #login .nl-card {
+            position: relative;
+            width: 100%; max-width: 430px;
+            padding: 36px 34px 30px;
+            border-radius: var(--nl-radius);
+            background: rgba(10, 10, 16, .88);
+            -webkit-backdrop-filter: blur(18px);
+            backdrop-filter: blur(18px);
+            box-shadow: 0 0 40px rgba(255,200,61,.18), 0 25px 60px rgba(0,0,0,.6);
+            isolation: isolate;
+            color: var(--nl-text);
+        }
+        #login.active .nl-card { animation: nl-in .8s cubic-bezier(.2,.8,.2,1) both; }
+        @keyframes nl-in {
+            from { opacity: 0; transform: translateY(30px) scale(.96); }
+            to   { opacity: 1; transform: none; }
+        }
+
+        #login .nl-card::before,
+        #login .nl-card::after {
+            content: "";
+            position: absolute; inset: 0;
+            padding: 2px;
+            border-radius: var(--nl-radius);
+            background: conic-gradient(from var(--nl-angle), var(--nl-1), var(--nl-2), var(--nl-3), var(--nl-1));
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+            animation: nl-spin 6s linear infinite;
+            pointer-events: none;
+        }
+        #login .nl-card::after { filter: blur(10px); opacity: .9; }
+        @keyframes nl-spin { to { --nl-angle: 360deg; } }
+
+        /* ---------- header ---------- */
+        #login .nl-header { text-align: center; margin-bottom: 22px; }
+        #login .nl-logo-ring {
+            width: 66px; height: 66px; margin: 0 auto 16px;
+            display: grid; place-items: center; border-radius: 50%;
+            color: var(--nl-1); border: 2px solid var(--nl-1);
+            box-shadow: 0 0 14px var(--nl-1), inset 0 0 14px rgba(255,200,61,.35);
+            animation: nl-pulse 2.6s ease-in-out infinite;
+        }
+        #login .nl-logo-ring svg { filter: drop-shadow(0 0 6px var(--nl-1)); }
+        @keyframes nl-pulse {
+            0%, 100% { box-shadow: 0 0 10px var(--nl-1), inset 0 0 10px rgba(255,200,61,.3); }
+            50%      { box-shadow: 0 0 26px var(--nl-1), inset 0 0 20px rgba(255,200,61,.5); }
+        }
+        #login .nl-title {
+            font-size: 2rem; font-weight: 800; letter-spacing: 1.5px; line-height: 1.2;
+            color: #fff8e1;
+            text-shadow: 0 0 6px #fff, 0 0 14px var(--nl-1), 0 0 28px var(--nl-1), 0 0 48px rgba(255,200,61,.6);
+            animation: nl-flicker 5s infinite;
+        }
+        @keyframes nl-flicker {
+            0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+            20%, 24%, 55% { opacity: .55; }
+        }
+        #login .nl-subtitle { margin-top: 8px; color: var(--nl-muted); font-size: .92rem; }
+
+        /* ---------- tabs ---------- */
+        #login .nl-tabs {
+            position: relative; display: grid; grid-template-columns: 1fr 1fr;
+            margin-bottom: 28px; padding: 4px;
+            background: rgba(255,255,255,.04);
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 14px;
+        }
+        #login .nl-tab {
+            position: relative; z-index: 1;
+            padding: 10px 0; background: none; border: 0; cursor: pointer;
+            font: inherit; font-weight: 700; font-size: .9rem; letter-spacing: .5px;
+            color: var(--nl-muted); transition: color .25s;
+        }
+        #login .nl-tab:hover { color: #fff; }
+        #login .nl-tab.is-active { color: #07070b; }
+        #login .nl-tab-indicator {
+            position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px);
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--nl-1), #ffe28a);
+            box-shadow: 0 0 16px rgba(255,200,61,.6);
+            transition: transform .3s cubic-bezier(.2,.8,.2,1);
+        }
+        #login .nl-tabs[data-active="signup"] .nl-tab-indicator { transform: translateX(100%); }
+
+        /* ---------- fields ---------- */
+        #login .nl-field { position: relative; margin-bottom: 24px; }
+        #login .nl-field input {
+            width: 100%; padding: 22px 46px 8px 16px;
+            font: inherit; font-size: 1rem; color: var(--nl-text);
+            background: rgba(255,255,255,.04);
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 12px; outline: none;
+            transition: border-color .25s, box-shadow .25s, background .25s;
+        }
+        #login .nl-field label {
+            position: absolute; left: 16px; top: 16px;
+            color: var(--nl-muted); font-size: .95rem; pointer-events: none;
+            transition: all .2s ease;
+            text-transform: none; font-weight: 400; margin: 0;
+        }
+        #login .nl-field input:focus,
+        #login .nl-field input:not(:placeholder-shown) { background: rgba(255,255,255,.06); }
+        #login .nl-field input:focus {
+            border-color: var(--nl-2);
+            box-shadow: 0 0 0 1px var(--nl-2), 0 0 18px rgba(0,229,255,.45);
+        }
+        #login .nl-field input:focus + label,
+        #login .nl-field input:not(:placeholder-shown) + label {
+            top: 6px; font-size: .7rem; letter-spacing: .6px;
+            color: var(--nl-2); text-shadow: 0 0 8px rgba(0,229,255,.7);
+        }
+        #login .nl-field.invalid input { border-color: var(--nl-danger); box-shadow: 0 0 16px rgba(255,77,109,.4); }
+        #login .nl-field.invalid input + label { color: var(--nl-danger); text-shadow: none; }
+        #login .nl-field.valid input { border-color: rgba(61,255,162,.6); }
+        /* keep browser autofill dark */
+        #login .nl-field input:-webkit-autofill {
+            -webkit-text-fill-color: var(--nl-text);
+            box-shadow: 0 0 0 1000px #14141d inset;
+            caret-color: var(--nl-text);
+        }
+        #login .nl-error {
+            display: block; margin-top: 6px; padding-left: 4px;
+            font-size: .76rem; color: var(--nl-danger);
+        }
+        #login .nl-error:empty { display: none; }
+
+        #login .nl-eye {
+            position: absolute; right: 8px; top: 10px;
+            width: 38px; height: 38px; display: grid; place-items: center;
+            background: none; border: 0; border-radius: 8px; cursor: pointer;
+            color: var(--nl-muted); transition: color .2s, filter .2s;
+        }
+        #login .nl-eye:hover { color: var(--nl-1); filter: drop-shadow(0 0 6px var(--nl-1)); }
+        #login .nl-eye .nl-eye-closed { display: none; }
+        #login .nl-eye.active .nl-eye-open { display: none; }
+        #login .nl-eye.active .nl-eye-closed { display: block; }
+
+        /* ---------- options ---------- */
+        #login .nl-options {
+            display: flex; justify-content: space-between; align-items: center;
+            margin: -4px 0 22px; font-size: .87rem;
+        }
+        #login .nl-check { position: relative; display: inline-flex; align-items: center; gap: 9px; cursor: pointer; color: var(--nl-muted); user-select: none; }
+        #login .nl-check input { position: absolute; opacity: 0; pointer-events: none; }
+        #login .nl-box {
+            width: 18px; height: 18px; border-radius: 5px;
+            border: 1.5px solid rgba(255,255,255,.3);
+            display: grid; place-items: center; transition: all .2s;
+        }
+        #login .nl-box::after {
+            content: ""; width: 9px; height: 5px;
+            border-left: 2px solid #07070b; border-bottom: 2px solid #07070b;
+            transform: rotate(-45deg) scale(0); margin-top: -2px; transition: transform .18s;
+        }
+        #login .nl-check input:checked + .nl-box { background: var(--nl-1); border-color: var(--nl-1); box-shadow: 0 0 12px var(--nl-1); }
+        #login .nl-check input:checked + .nl-box::after { transform: rotate(-45deg) scale(1); }
+        #login .nl-check input:focus-visible + .nl-box { outline: 2px solid var(--nl-2); outline-offset: 2px; }
+
+        #login .nl-link { color: var(--nl-1); text-decoration: none; transition: text-shadow .2s; }
+        #login .nl-link:hover { text-shadow: 0 0 10px var(--nl-1); text-decoration: underline; }
+
+        /* ---------- neon button ---------- */
+        #login .nl-btn {
+            position: relative; width: 100%; padding: 15px;
+            font: inherit; font-size: 1rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+            color: #07070b;
+            background: linear-gradient(90deg, var(--nl-1), #ffe28a, var(--nl-1));
+            background-size: 200% 100%;
+            border: 0; border-radius: 12px; cursor: pointer; overflow: hidden;
+            box-shadow: 0 0 18px rgba(255,200,61,.6), 0 0 40px rgba(255,200,61,.3);
+            transition: transform .2s, box-shadow .3s, background-position .5s;
+        }
+        #login .nl-btn:hover { background-position: 100% 0; transform: translateY(-2px); box-shadow: 0 0 26px var(--nl-1), 0 0 60px rgba(255,200,61,.5); }
+        #login .nl-btn:active { transform: translateY(0) scale(.99); }
+        #login .nl-btn:focus-visible { outline: 2px solid var(--nl-2); outline-offset: 3px; }
+        #login .nl-btn:disabled { cursor: not-allowed; opacity: .85; }
+        #login .nl-spinner {
+            display: none; width: 20px; height: 20px; margin: 0 auto;
+            border: 3px solid rgba(7,7,11,.3); border-top-color: #07070b; border-radius: 50%;
+            animation: nl-rot .7s linear infinite;
+        }
+        #login .nl-btn.loading .nl-btn-text { display: none; }
+        #login .nl-btn.loading .nl-spinner { display: block; }
+        @keyframes nl-rot { to { transform: rotate(360deg); } }
+
+        #login .nl-ripple {
+            position: absolute; border-radius: 50%;
+            background: rgba(255,255,255,.55); transform: scale(0);
+            animation: nl-ripple .6s ease-out forwards; pointer-events: none;
+        }
+        @keyframes nl-ripple { to { transform: scale(4); opacity: 0; } }
+
+        #login .nl-msg { min-height: 20px; margin-top: 14px; text-align: center; font-size: .86rem; }
+        #login .nl-msg.ok  { color: var(--nl-success); text-shadow: 0 0 10px rgba(61,255,162,.6); }
+        #login .nl-msg.bad { color: var(--nl-danger); }
+
+        #login .nl-switch { margin-top: 18px; text-align: center; font-size: .88rem; color: var(--nl-muted); }
+
+        /* shake on error */
+        #login .nl-card.nl-shake { animation: nl-shake .45s; }
+        @keyframes nl-shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-9px); }
+            40%, 80% { transform: translateX(9px); }
+        }
+
+        /* ---------- responsive / accessibility ---------- */
+        @media (max-width: 480px) {
+            #login .nl-card { padding: 30px 22px 24px; }
+            #login .nl-title { font-size: 1.65rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #login *, #login *::before, #login *::after { animation: none !important; transition: none !important; }
+        }
     </style>
 </head>
 <body class="font-sans antialiased selection:bg-electric-blue selection:text-white">
@@ -1385,54 +1662,113 @@
             </div>
         </section>
 
-        <!-- LOGIN -->
-        <section id="login" class="page-section py-32 flex items-center justify-center min-h-[80vh]">
-            <div class="glass-panel p-8 md:p-12 rounded-3xl w-full max-w-md animate-fade-in relative overflow-hidden">
-                <div class="flex border-b border-white/10 mb-8">
-                    <button id="tab-login" onclick="toggleAuthTab('login')" class="flex-1 pb-3 text-center font-bold text-electric-blue border-b-2 border-electric-blue transition-all">Login</button>
-                    <button id="tab-signup" onclick="toggleAuthTab('signup')" class="flex-1 pb-3 text-center font-bold text-gray-500 hover:text-white border-b-2 border-transparent transition-all">Sign Up</button>
-                </div>
-                <div id="form-login">
-                    <div class="text-center mb-8">
-                        <i data-lucide="lock" class="w-12 h-12 text-electric-blue mx-auto mb-4"></i>
-                        <h2 class="text-2xl font-bold mb-2">Welcome Back</h2>
+        <!-- LOGIN (neon) -->
+        <section id="login" class="page-section py-24 min-h-[80vh]">
+
+            <!-- animated neon background (contained inside this section) -->
+            <div class="nl-bg" aria-hidden="true">
+                <span class="nl-orb nl-orb-1"></span>
+                <span class="nl-orb nl-orb-2"></span>
+                <span class="nl-orb nl-orb-3"></span>
+                <div class="nl-grid"></div>
+            </div>
+
+            <div class="nl-wrap">
+                <div class="nl-card" id="nl-card">
+
+                    <header class="nl-header">
+                        <div class="nl-logo-ring">
+                            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M12 2 3 7v6c0 5 3.8 8.4 9 9 5.2-.6 9-4 9-9V7l-9-5Z"/>
+                                <path d="m9 12 2 2 4-4"/>
+                            </svg>
+                        </div>
+                        <h2 class="nl-title" id="nl-title">Welcome Back</h2>
+                        <p class="nl-subtitle" id="nl-subtitle">Sign in to your client portal</p>
+                    </header>
+
+                    <!-- Login / Sign Up tabs -->
+                    <div class="nl-tabs" id="nl-tabs" data-active="login" role="tablist">
+                        <button type="button" id="tab-login" class="nl-tab is-active" role="tab" onclick="toggleAuthTab('login')">Login</button>
+                        <button type="button" id="tab-signup" class="nl-tab" role="tab" onclick="toggleAuthTab('signup')">Sign Up</button>
+                        <span class="nl-tab-indicator" aria-hidden="true"></span>
                     </div>
-                    <form onsubmit="handleCustomerLogin(event)" class="space-y-4">
-                        <div>
-                            <label class="text-xs font-bold text-gray-500 uppercase mb-1 block">Email Address</label>
-                            <input id="login-email" type="email" required class="w-full bg-black/40 border border-white/10 rounded-lg p-3 text-white focus:border-electric-blue outline-none transition-colors" placeholder="you@example.com">
-                        </div>
-                        <div>
-                            <label class="text-xs font-bold text-gray-500 uppercase mb-1 block">Password</label>
-                            <input id="login-password" type="password" required class="w-full bg-black/40 border border-white/10 rounded-lg p-3 text-white focus:border-electric-blue outline-none transition-colors" placeholder="••••••••">
-                        </div>
-                        <button type="submit" class="w-full bg-electric-blue py-3 rounded-lg font-bold hover:bg-blue-600 transition-colors shadow-lg shadow-electric-blue/25 mt-4 flex justify-center items-center gap-2">
-                            Login <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                        </button>
-                    </form>
-                </div>
-                <div id="form-signup" class="hidden">
-                    <div class="text-center mb-8">
-                        <i data-lucide="user-plus" class="w-12 h-12 text-neon-purple mx-auto mb-4"></i>
-                        <h2 class="text-2xl font-bold mb-2">Create Account</h2>
+
+                    <!-- LOGIN FORM -->
+                    <div id="form-login">
+                        <form onsubmit="handleCustomerLogin(event)" novalidate>
+                            <div class="nl-field">
+                                <input id="login-email" type="email" placeholder=" " autocomplete="email" required>
+                                <label for="login-email">Email address</label>
+                                <small class="nl-error"></small>
+                            </div>
+
+                            <div class="nl-field">
+                                <input id="login-password" type="password" placeholder=" " autocomplete="current-password" required>
+                                <label for="login-password">Password</label>
+                                <button type="button" class="nl-eye" onclick="nlTogglePass('login-password', this)" aria-label="Show password">
+                                    <svg class="nl-eye-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <svg class="nl-eye-closed" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.6 10.6 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 4.1-4.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                                </button>
+                                <small class="nl-error"></small>
+                            </div>
+
+                            <div class="nl-options">
+                                <label class="nl-check">
+                                    <input type="checkbox" id="login-remember">
+                                    <span class="nl-box"></span>
+                                    <span>Remember me</span>
+                                </label>
+                                <a href="#" class="nl-link" onclick="router('home'); return false;">Back to home</a>
+                            </div>
+
+                            <button type="submit" class="nl-btn">
+                                <span class="nl-btn-text">Sign In</span>
+                                <span class="nl-spinner" aria-hidden="true"></span>
+                            </button>
+
+                            <p class="nl-msg" id="login-msg" role="status" aria-live="polite"></p>
+                        </form>
+
+                        <p class="nl-switch">Don't have an account? <a href="#" class="nl-link" onclick="toggleAuthTab('signup'); return false;">Create one</a></p>
                     </div>
-                    <form onsubmit="handleCustomerSignup(event)" class="space-y-4">
-                        <div>
-                            <label class="text-xs font-bold text-gray-500 uppercase mb-1 block">Full Name</label>
-                            <input id="signup-name" type="text" required class="w-full bg-black/40 border border-white/10 rounded-lg p-3 text-white focus:border-electric-blue outline-none transition-colors" placeholder="John Doe">
-                        </div>
-                        <div>
-                            <label class="text-xs font-bold text-gray-500 uppercase mb-1 block">Email Address</label>
-                            <input id="signup-email" type="email" required class="w-full bg-black/40 border border-white/10 rounded-lg p-3 text-white focus:border-electric-blue outline-none transition-colors" placeholder="you@example.com">
-                        </div>
-                        <div>
-                            <label class="text-xs font-bold text-gray-500 uppercase mb-1 block">Password</label>
-                            <input id="signup-password" type="password" required class="w-full bg-black/40 border border-white/10 rounded-lg p-3 text-white focus:border-electric-blue outline-none transition-colors" placeholder="••••••••">
-                        </div>
-                        <button type="submit" class="w-full bg-neon-purple py-3 rounded-lg font-bold hover:bg-purple-700 transition-colors shadow-lg shadow-neon-purple/25 mt-4 flex justify-center items-center gap-2 text-white">
-                            Create Account <i data-lucide="user-plus" class="w-4 h-4"></i>
-                        </button>
-                    </form>
+
+                    <!-- SIGN UP FORM -->
+                    <div id="form-signup" class="hidden">
+                        <form onsubmit="handleCustomerSignup(event)" novalidate>
+                            <div class="nl-field">
+                                <input id="signup-name" type="text" placeholder=" " autocomplete="name" required>
+                                <label for="signup-name">Full name</label>
+                                <small class="nl-error"></small>
+                            </div>
+
+                            <div class="nl-field">
+                                <input id="signup-email" type="email" placeholder=" " autocomplete="email" required>
+                                <label for="signup-email">Email address</label>
+                                <small class="nl-error"></small>
+                            </div>
+
+                            <div class="nl-field">
+                                <input id="signup-password" type="password" placeholder=" " autocomplete="new-password" required>
+                                <label for="signup-password">Password (min. 6 characters)</label>
+                                <button type="button" class="nl-eye" onclick="nlTogglePass('signup-password', this)" aria-label="Show password">
+                                    <svg class="nl-eye-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <svg class="nl-eye-closed" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.6 10.6 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 4.1-4.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                                </button>
+                                <small class="nl-error"></small>
+                            </div>
+
+                            <button type="submit" class="nl-btn">
+                                <span class="nl-btn-text">Create Account</span>
+                                <span class="nl-spinner" aria-hidden="true"></span>
+                            </button>
+
+                            <p class="nl-msg" id="signup-msg" role="status" aria-live="polite"></p>
+                        </form>
+
+                        <p class="nl-switch">Already have an account? <a href="#" class="nl-link" onclick="toggleAuthTab('login'); return false;">Log in</a></p>
+                    </div>
+
                 </div>
             </div>
         </section>
@@ -2150,26 +2486,77 @@ Logo settings: rotation ${logoState.rot}°, scale ${logoState.scale}%, hue ${log
         /* =========================================================
            AUTH
         ========================================================= */
-        function toggleAuthTab(tab) {
-            const loginForm = document.getElementById('form-login');
-            const signupForm = document.getElementById('form-signup');
-            const loginTab = document.getElementById('tab-login');
-            const signupTab = document.getElementById('tab-signup');
-            if (tab === 'login') {
-                loginForm.classList.remove('hidden');
-                signupForm.classList.add('hidden');
-                loginTab.classList.add('text-electric-blue', 'border-electric-blue');
-                loginTab.classList.remove('text-gray-500', 'border-transparent');
-                signupTab.classList.remove('text-electric-blue', 'border-electric-blue');
-                signupTab.classList.add('text-gray-500', 'border-transparent');
-            } else {
-                loginForm.classList.add('hidden');
-                signupForm.classList.remove('hidden');
-                signupTab.classList.add('text-electric-blue', 'border-electric-blue');
-                signupTab.classList.remove('text-gray-500', 'border-transparent');
-                loginTab.classList.remove('text-electric-blue', 'border-electric-blue');
-                loginTab.classList.add('text-gray-500', 'border-transparent');
+        /* ---- Neon login helpers ---- */
+        const NL_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+        const NL_REMEMBER_KEY = 'ebeltechs_remember_email';
+
+        function nlTogglePass(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.classList.toggle('active', show);
+            btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            input.focus();
+        }
+
+        function nlSetField(inputId, ok, msg) {
+            const field = document.getElementById(inputId).closest('.nl-field');
+            field.classList.toggle('invalid', !ok);
+            field.classList.toggle('valid', ok);
+            const err = field.querySelector('.nl-error');
+            if (err) err.textContent = ok ? '' : msg;
+            return ok;
+        }
+
+        /* kind: 'name' | 'email' | 'password-login' | 'password-new' */
+        function nlValidate(inputId, kind) {
+            const v = document.getElementById(inputId).value;
+            if (kind === 'name') {
+                if (v.trim().length < 2) return nlSetField(inputId, false, 'Please enter your full name.');
+            } else if (kind === 'email') {
+                if (!v.trim()) return nlSetField(inputId, false, 'Please enter your email.');
+                if (!NL_EMAIL_RE.test(v.trim())) return nlSetField(inputId, false, 'Enter a valid email address.');
+            } else if (kind === 'password-login') {
+                if (!v) return nlSetField(inputId, false, 'Please enter your password.');
+            } else if (kind === 'password-new') {
+                if (!v) return nlSetField(inputId, false, 'Please create a password.');
+                if (v.length < 6) return nlSetField(inputId, false, 'Password must be at least 6 characters.');
             }
+            return nlSetField(inputId, true);
+        }
+
+        function nlMessage(id, text, type) {
+            const el = document.getElementById(id);
+            el.textContent = text || '';
+            el.className = 'nl-msg' + (type ? ' ' + type : '');
+        }
+
+        function nlShake() {
+            const card = document.getElementById('nl-card');
+            card.classList.remove('nl-shake');
+            void card.offsetWidth;
+            card.classList.add('nl-shake');
+        }
+
+        function nlLoading(form, on) {
+            const btn = form.querySelector('.nl-btn');
+            btn.classList.toggle('loading', on);
+            btn.disabled = on;
+        }
+
+        function toggleAuthTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+            document.getElementById('form-signup').classList.toggle('hidden', isLogin);
+            document.getElementById('tab-login').classList.toggle('is-active', isLogin);
+            document.getElementById('tab-signup').classList.toggle('is-active', !isLogin);
+            document.getElementById('nl-tabs').dataset.active = tab;
+            document.getElementById('nl-title').textContent = isLogin ? 'Welcome Back' : 'Create Account';
+            document.getElementById('nl-subtitle').textContent = isLogin
+                ? 'Sign in to your client portal'
+                : 'Join EBELTECHS GRAPHIX in seconds';
+            nlMessage('login-msg', '');
+            nlMessage('signup-msg', '');
         }
 
         function checkCustomerAuth() {
@@ -2190,35 +2577,127 @@ Logo settings: rotation ${logoState.rot}°, scale ${logoState.scale}%, hue ${log
 
         function handleCustomerSignup(e) {
             e.preventDefault();
-            const name = document.getElementById('signup-name').value;
-            const email = document.getElementById('signup-email').value;
+            const form = e.target;
+            nlMessage('signup-msg', '');
+
+            const okName  = nlValidate('signup-name', 'name');
+            const okEmail = nlValidate('signup-email', 'email');
+            const okPass  = nlValidate('signup-password', 'password-new');
+            if (!(okName && okEmail && okPass)) { nlShake(); return; }
+
+            const name = document.getElementById('signup-name').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
             const password = document.getElementById('signup-password').value;
+
             let users = JSON.parse(localStorage.getItem('ebeltechs_users')) || [];
-            if (users.find(u => u.email === email)) { alert('An account with this email already exists. Please log in.'); toggleAuthTab('login'); return; }
-            users.push({ name, email, password });
-            localStorage.setItem('ebeltechs_users', JSON.stringify(users));
-            localStorage.setItem('ebeltechs_customer_session', 'true');
-            localStorage.setItem('ebeltechs_customer_name', name);
-            alert('Account created successfully! Welcome to EBELTECHS.');
-            checkCustomerAuth();
-            router('workspace');
+            if (users.find(u => (u.email || '').toLowerCase() === email.toLowerCase())) {
+                nlMessage('signup-msg', 'An account with this email already exists. Please log in.', 'bad');
+                nlShake();
+                setTimeout(() => {
+                    toggleAuthTab('login');
+                    document.getElementById('login-email').value = email;
+                    nlValidate('login-email', 'email');
+                    document.getElementById('login-password').focus();
+                }, 1200);
+                return;
+            }
+
+            nlLoading(form, true);
+            setTimeout(() => {
+                users.push({ name, email, password });
+                localStorage.setItem('ebeltechs_users', JSON.stringify(users));
+                localStorage.setItem('ebeltechs_customer_session', 'true');
+                localStorage.setItem('ebeltechs_customer_name', name);
+                nlMessage('signup-msg', 'Account created! Welcome to EBELTECHS.', 'ok');
+                checkCustomerAuth();
+                setTimeout(() => {
+                    nlLoading(form, false);
+                    form.reset();
+                    form.querySelectorAll('.nl-field').forEach(f => f.classList.remove('valid', 'invalid'));
+                    toggleAuthTab('login');   // next visit opens on the Login tab
+                    router('workspace');
+                }, 900);
+            }, 600);
         }
 
         function handleCustomerLogin(e) {
             e.preventDefault();
-            const email = document.getElementById('login-email').value;
+            const form = e.target;
+            nlMessage('login-msg', '');
+
+            const okEmail = nlValidate('login-email', 'email');
+            const okPass  = nlValidate('login-password', 'password-login');
+            if (!(okEmail && okPass)) { nlShake(); return; }
+
+            const email = document.getElementById('login-email').value.trim();
             const password = document.getElementById('login-password').value;
-            let users = JSON.parse(localStorage.getItem('ebeltechs_users')) || [];
-            const validUser = users.find(u => u.email === email && u.password === password);
-            if (validUser) {
-                localStorage.setItem('ebeltechs_customer_session', 'true');
-                localStorage.setItem('ebeltechs_customer_name', validUser.name);
-                checkCustomerAuth();
-                router('workspace');
-            } else {
-                alert('Invalid email or password. Please try again.');
-            }
+
+            nlLoading(form, true);
+            setTimeout(() => {
+                let users = JSON.parse(localStorage.getItem('ebeltechs_users')) || [];
+                const validUser = users.find(u => (u.email || '').toLowerCase() === email.toLowerCase() && u.password === password);
+
+                if (validUser) {
+                    try {
+                        if (document.getElementById('login-remember').checked) localStorage.setItem(NL_REMEMBER_KEY, email);
+                        else localStorage.removeItem(NL_REMEMBER_KEY);
+                    } catch (_) {}
+                    localStorage.setItem('ebeltechs_customer_session', 'true');
+                    localStorage.setItem('ebeltechs_customer_name', validUser.name);
+                    nlMessage('login-msg', 'Login successful! Redirecting…', 'ok');
+                    checkCustomerAuth();
+                    setTimeout(() => {
+                        nlLoading(form, false);
+                        document.getElementById('login-password').value = '';
+                        form.querySelectorAll('.nl-field').forEach(f => f.classList.remove('valid', 'invalid'));
+                        toggleAuthTab('login');
+                        router('workspace');
+                    }, 700);
+                } else {
+                    nlLoading(form, false);
+                    nlMessage('login-msg', 'Invalid email or password. Please try again.', 'bad');
+                    nlShake();
+                }
+            }, 500);
         }
+
+        /* prefill remembered email + live validation + button ripple */
+        (function initNeonLogin() {
+            try {
+                const saved = localStorage.getItem(NL_REMEMBER_KEY);
+                if (saved) {
+                    document.getElementById('login-email').value = saved;
+                    document.getElementById('login-remember').checked = true;
+                }
+            } catch (_) {}
+
+            const rules = [
+                ['login-email', 'email'], ['login-password', 'password-login'],
+                ['signup-name', 'name'], ['signup-email', 'email'], ['signup-password', 'password-new']
+            ];
+            rules.forEach(([id, kind]) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.addEventListener('blur', () => { if (el.value) nlValidate(id, kind); });
+                el.addEventListener('input', () => {
+                    if (el.closest('.nl-field').classList.contains('invalid')) nlValidate(id, kind);
+                });
+            });
+
+            document.querySelectorAll('#login .nl-btn').forEach(btn => {
+                btn.addEventListener('click', (ev) => {
+                    const r = btn.getBoundingClientRect();
+                    const size = Math.max(r.width, r.height);
+                    const dot = document.createElement('span');
+                    dot.className = 'nl-ripple';
+                    dot.style.width = dot.style.height = size + 'px';
+                    dot.style.left = (ev.clientX - r.left - size / 2) + 'px';
+                    dot.style.top = (ev.clientY - r.top - size / 2) + 'px';
+                    btn.appendChild(dot);
+                    dot.addEventListener('animationend', () => dot.remove());
+                });
+            });
+        })();
 
         function logoutCustomer() {
             localStorage.removeItem('ebeltechs_customer_session');
