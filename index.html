@@ -507,9 +507,267 @@
         @media (prefers-reduced-motion: reduce) {
             #login *, #login *::before, #login *::after { animation: none !important; transition: none !important; }
         }
+
+        /* =========================================================
+           ENHANCEMENTS  (animations + new sections)
+           All classes are prefixed fx- so nothing clashes.
+        ========================================================= */
+
+        /* ---------- Page loader ---------- */
+        #fx-loader {
+            position: fixed; inset: 0; z-index: 9999;
+            display: grid; place-items: center;
+            background: radial-gradient(circle at 50% 45%, #10131b 0%, #050505 70%);
+            transition: opacity .6s ease, visibility .6s ease;
+            animation: fx-loader-failsafe .01s 6s forwards;   /* never get stuck */
+        }
+        #fx-loader.fx-done { opacity: 0; visibility: hidden; pointer-events: none; }
+        @keyframes fx-loader-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+        .fx-loader-inner { text-align: center; }
+        .fx-loader-inner svg { width: 150px; height: auto; animation: fx-logo-pop 1s cubic-bezier(.2,.8,.2,1) both, fx-logo-glow 2.2s ease-in-out 1s infinite; }
+        .fx-loader-name {
+            margin-top: 14px; font-family: 'Outfit', sans-serif; font-weight: 800;
+            letter-spacing: .35em; color: #e6ebf2; font-size: 1.05rem;
+            animation: fx-rise .8s .3s both;
+        }
+        .fx-loader-name span { display: block; margin-top: 6px; font-weight: 600; font-size: .7rem; letter-spacing: .6em; color: #22d3ee; }
+        .fx-loader-bar { width: 180px; height: 3px; margin: 22px auto 0; background: rgba(255,255,255,.1); border-radius: 3px; overflow: hidden; }
+        .fx-loader-bar i { display: block; height: 100%; width: 100%; transform-origin: left; background: linear-gradient(90deg, #087EFF, #22d3ee, #7000FF); animation: fx-bar 1.4s cubic-bezier(.3,.7,.2,1) forwards; box-shadow: 0 0 12px #087EFF; }
+        @keyframes fx-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        @keyframes fx-logo-pop { from { opacity: 0; transform: scale(.7) translateY(10px); } to { opacity: 1; transform: none; } }
+        @keyframes fx-logo-glow { 0%,100% { filter: drop-shadow(0 0 10px rgba(8,126,255,.45)); } 50% { filter: drop-shadow(0 0 26px rgba(34,211,238,.8)); } }
+        @keyframes fx-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+        /* ---------- Page-change progress bar ---------- */
+        #fx-nav-bar {
+            position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 9990;
+            transform: scaleX(0); transform-origin: left; opacity: 0; pointer-events: none;
+            background: linear-gradient(90deg, #087EFF, #22d3ee, #7000FF);
+            box-shadow: 0 0 12px #087EFF;
+        }
+        #fx-nav-bar.run { animation: fx-nav .7s cubic-bezier(.3,.7,.2,1) forwards; }
+        @keyframes fx-nav {
+            0%   { transform: scaleX(0); opacity: 1; }
+            70%  { transform: scaleX(1); opacity: 1; }
+            100% { transform: scaleX(1); opacity: 0; }
+        }
+
+        /* ---------- Hero ---------- */
+        .fx-kenburns { animation: fx-kb 22s ease-in-out infinite alternate; transform-origin: 60% 40%; }
+        @keyframes fx-kb { from { transform: scale(1); } to { transform: scale(1.09); } }
+
+        #fx-particles { opacity: .9; }
+
+        .fx-typed {
+            font-family: 'Outfit', sans-serif; font-weight: 600;
+            font-size: 1.15rem; color: #C9D0D8; margin: -6px 0 18px; min-height: 1.8em;
+        }
+        .fx-typed b { color: #22d3ee; font-weight: 700; text-shadow: 0 0 14px rgba(34,211,238,.55); }
+        .fx-caret {
+            display: inline-block; width: 2px; height: 1.05em; margin-left: 3px;
+            background: #22d3ee; vertical-align: -3px; animation: fx-blink 1s steps(1) infinite;
+        }
+        @keyframes fx-blink { 50% { opacity: 0; } }
+
+        /* shimmer sweep on the big pill buttons */
+        #home button.rounded-full { position: relative; overflow: hidden; }
+        #home button.rounded-full::after {
+            content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+            background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent);
+            transform: skewX(-20deg); pointer-events: none;
+            animation: fx-shine 4.5s ease-in-out infinite;
+        }
+        @keyframes fx-shine { 0%, 55% { left: -60%; } 100% { left: 140%; } }
+
+        /* ---------- Scroll reveal ---------- */
+        .fx-reveal { opacity: 0; transform: translateY(30px); transition: opacity .8s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1); }
+        .fx-reveal.fx-in { opacity: 1; transform: none; }
+
+        /* ---------- Stats band ---------- */
+        .fx-stats { position: relative; background: linear-gradient(180deg, rgba(18,20,24,.6), rgba(5,5,5,0)); border-top: 1px solid rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.06); }
+        .fx-stat { position: relative; padding: 10px 6px; }
+        .fx-stat + .fx-stat::before {
+            content: ""; position: absolute; left: 0; top: 18%; bottom: 18%; width: 1px;
+            background: linear-gradient(180deg, transparent, rgba(255,255,255,.18), transparent);
+        }
+        @media (max-width: 1023px) { .fx-stat:nth-child(3)::before { display: none; } }
+        .fx-stat-num {
+            font-family: 'Outfit', sans-serif; font-weight: 800; line-height: 1;
+            font-size: clamp(2.4rem, 5vw, 3.6rem);
+            background: linear-gradient(135deg, #ffffff 10%, #22d3ee 55%, #087EFF 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            filter: drop-shadow(0 0 18px rgba(8,126,255,.35));
+        }
+        .fx-stat p { margin-top: 10px; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: #929BA8; }
+
+        /* 3D tilt cards */
+        .fx-tilt { transition: transform .18s ease-out, border-color .3s, box-shadow .3s; will-change: transform; }
+        .fx-tilt:hover { box-shadow: 0 18px 50px rgba(8,126,255,.18); }
+
+        /* ---------- Section headers (new sections) ---------- */
+        .fx-eyebrow { display: inline-block; margin-bottom: 12px; font-size: .72rem; font-weight: 700; letter-spacing: .25em; text-transform: uppercase; color: #22d3ee; }
+
+        /* ---------- Testimonials ---------- */
+        .fx-t-wrap { position: relative; max-width: 780px; margin: 0 auto; }
+        .fx-t-track { display: grid; }
+        .fx-t-slide {
+            grid-area: 1 / 1; padding: 38px 34px 30px; text-align: center;
+            border-radius: 24px; background: rgba(18,20,24,.6); border: 1px solid rgba(255,255,255,.08);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            opacity: 0; visibility: hidden; transform: translateX(24px);
+            transition: opacity .55s ease, transform .55s ease, visibility .55s;
+            position: relative; overflow: hidden;
+        }
+        .fx-t-slide.is-active { opacity: 1; visibility: visible; transform: none; }
+        .fx-t-slide::before {
+            content: "\201C"; position: absolute; top: -6px; left: 22px;
+            font-family: 'Outfit', serif; font-size: 7rem; line-height: 1; color: rgba(8,126,255,.18);
+        }
+        .fx-t-stars { color: #facc15; letter-spacing: 3px; font-size: 1.05rem; margin-bottom: 16px; text-shadow: 0 0 12px rgba(250,204,21,.45); }
+        .fx-t-quote { font-size: 1.1rem; line-height: 1.75; color: #e5e7eb; font-style: italic; }
+        .fx-t-who { margin-top: 24px; display: flex; align-items: center; justify-content: center; gap: 12px; text-align: left; }
+        .fx-t-avatar {
+            width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+            font-weight: 800; font-family: 'Outfit', sans-serif; color: #fff;
+            background: linear-gradient(135deg, #087EFF, #7000FF); box-shadow: 0 0 16px rgba(8,126,255,.5);
+        }
+        .fx-t-name { font-weight: 700; color: #fff; }
+        .fx-t-role { font-size: .8rem; color: #929BA8; }
+        .fx-t-badge { position: absolute; top: 14px; right: 14px; font-size: .6rem; letter-spacing: .15em; padding: 3px 8px; border-radius: 99px; background: rgba(250,204,21,.15); color: #facc15; border: 1px solid rgba(250,204,21,.4); }
+        .fx-t-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 22px; }
+        .fx-t-btn {
+            width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+            background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); color: #fff; font-size: 1.1rem;
+            transition: all .25s;
+        }
+        .fx-t-btn:hover { background: #087EFF; border-color: #087EFF; box-shadow: 0 0 18px rgba(8,126,255,.6); }
+        .fx-t-dots { display: flex; gap: 8px; }
+        .fx-t-dot { width: 8px; height: 8px; border-radius: 99px; background: rgba(255,255,255,.22); border: 0; cursor: pointer; padding: 0; transition: all .3s; }
+        .fx-t-dot.is-active { width: 26px; background: linear-gradient(90deg, #087EFF, #22d3ee); box-shadow: 0 0 10px rgba(8,126,255,.7); }
+
+        /* ---------- FAQ ---------- */
+        .fx-faq { max-width: 780px; margin: 0 auto; display: grid; gap: 12px; }
+        .fx-faq-item {
+            border-radius: 16px; background: rgba(18,20,24,.6); border: 1px solid rgba(255,255,255,.08);
+            transition: border-color .3s, box-shadow .3s; overflow: hidden;
+        }
+        .fx-faq-item:hover { border-color: rgba(8,126,255,.4); }
+        .fx-faq-item.open { border-color: rgba(8,126,255,.6); box-shadow: 0 0 28px rgba(8,126,255,.14); }
+        .fx-faq-q {
+            width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+            padding: 18px 22px; background: none; border: 0; cursor: pointer; text-align: left;
+            font: inherit; font-weight: 600; color: #fff; font-size: 1rem;
+        }
+        .fx-faq-q:focus-visible { outline: 2px solid #22d3ee; outline-offset: -2px; border-radius: 16px; }
+        .fx-faq-icon {
+            flex: none; width: 28px; height: 28px; border-radius: 50%; position: relative;
+            border: 1px solid rgba(255,255,255,.25); transition: transform .35s, background .3s, border-color .3s;
+        }
+        .fx-faq-icon::before, .fx-faq-icon::after { content: ""; position: absolute; left: 50%; top: 50%; background: #fff; border-radius: 2px; transform: translate(-50%, -50%); }
+        .fx-faq-icon::before { width: 11px; height: 2px; }
+        .fx-faq-icon::after  { width: 2px; height: 11px; transition: transform .35s; }
+        .fx-faq-item.open .fx-faq-icon { background: #087EFF; border-color: #087EFF; transform: rotate(180deg); }
+        .fx-faq-item.open .fx-faq-icon::after { transform: translate(-50%, -50%) scaleY(0); }
+        .fx-faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.2,.8,.2,1); }
+        .fx-faq-item.open .fx-faq-a { grid-template-rows: 1fr; }
+        .fx-faq-a > div { overflow: hidden; }
+        .fx-faq-a p { padding: 0 22px 20px; color: #aab2bd; font-size: .94rem; line-height: 1.7; }
+        .fx-faq-a button.fx-link { margin: -6px 22px 20px; background: none; border: 0; cursor: pointer; color: #22d3ee; font-weight: 700; font-size: .88rem; }
+        .fx-faq-a button.fx-link:hover { text-decoration: underline; }
+
+        /* ---------- Portfolio lightbox ---------- */
+        #portfolio-grid > div { outline-offset: 3px; }
+        #portfolio-grid > div:focus-visible { outline: 2px solid #22d3ee; }
+        .fx-zoom-hint {
+            position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%;
+            display: grid; place-items: center; background: rgba(8,126,255,.85); color: #fff;
+            opacity: 0; transform: scale(.7); transition: all .3s; z-index: 5; pointer-events: none;
+            box-shadow: 0 0 16px rgba(8,126,255,.7);
+        }
+        #portfolio-grid > div:hover .fx-zoom-hint { opacity: 1; transform: none; }
+
+        #fx-lightbox {
+            position: fixed; inset: 0; z-index: 9985; display: none;
+            align-items: center; justify-content: center; padding: 24px;
+            background: rgba(3,4,8,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        }
+        #fx-lightbox.open { display: flex; animation: fx-lb-in .3s ease both; }
+        @keyframes fx-lb-in { from { opacity: 0; } to { opacity: 1; } }
+        .fx-lb-stage { position: relative; max-width: min(1100px, 92vw); width: 100%; text-align: center; }
+        .fx-lb-img {
+            display: block; margin: 0 auto; max-width: 100%; max-height: 72vh; width: auto; border-radius: 14px; object-fit: contain;
+            box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 30px 80px rgba(0,0,0,.7), 0 0 60px rgba(8,126,255,.18);
+            animation: fx-lb-pop .35s cubic-bezier(.2,.8,.2,1) both;
+        }
+        @keyframes fx-lb-pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+        .fx-lb-cap { margin-top: 18px; color: #fff; }
+        .fx-lb-cap h3 { font-family: 'Outfit', sans-serif; font-size: 1.4rem; font-weight: 700; }
+        .fx-lb-cap span { color: #22d3ee; font-size: .85rem; text-transform: capitalize; }
+        .fx-lb-count { margin-top: 4px; color: #929BA8; font-size: .78rem; letter-spacing: .12em; }
+        .fx-lb-cta {
+            margin-top: 16px; padding: 10px 22px; border-radius: 99px; border: 0; cursor: pointer;
+            font-weight: 700; color: #fff; background: #087EFF; box-shadow: 0 0 20px rgba(8,126,255,.45); transition: all .25s;
+        }
+        .fx-lb-cta:hover { background: #2a92ff; transform: translateY(-2px); }
+        .fx-lb-btn {
+            position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%;
+            display: grid; place-items: center; cursor: pointer; font-size: 1.4rem; color: #fff;
+            background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); transition: all .25s; z-index: 2;
+        }
+        .fx-lb-btn:hover { background: #087EFF; border-color: #087EFF; box-shadow: 0 0 20px rgba(8,126,255,.6); }
+        #fx-lb-prev { left: max(10px, calc(50% - 600px)); }
+        #fx-lb-next { right: max(10px, calc(50% - 600px)); }
+        #fx-lb-close { top: 22px; right: 22px; transform: none; }
+        @media (max-width: 700px) { #fx-lb-prev { left: 8px; top: 38%; } #fx-lb-next { right: 8px; top: 38%; } .fx-lb-btn { width: 40px; height: 40px; background: rgba(5,5,5,.65); } }
+
+        /* ---------- Respect "reduce motion" ---------- */
+        @media (prefers-reduced-motion: reduce) {
+            .fx-kenburns, #home button.rounded-full::after, .fx-caret, .fx-loader-inner svg { animation: none !important; }
+            .fx-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+        }
     </style>
 </head>
 <body class="font-sans antialiased selection:bg-electric-blue selection:text-white">
+
+    <!-- PAGE LOADER + PAGE-CHANGE BAR -->
+    <div id="fx-loader" aria-hidden="true">
+        <div class="fx-loader-inner">
+            <svg viewBox="0 0 120 75" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="fxBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#087EFF"/><stop offset="40%" stop-color="#00D4FF"/><stop offset="100%" stop-color="#C9D0D8"/>
+                    </linearGradient>
+                    <linearGradient id="fxSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#8A95A5"/>
+                    </linearGradient>
+                </defs>
+                <g transform="translate(10, 5)">
+                    <path d="M 15 25 L 50 5 L 85 25 L 70 25 L 50 14 L 30 25 Z" fill="url(#fxBlue)"/>
+                    <path d="M 15 45 L 50 65 L 85 45 L 70 45 L 50 56 L 30 45 Z" fill="url(#fxSilver)"/>
+                    <path d="M 40 30 L 50 25 L 60 30 L 50 35 Z" fill="url(#fxBlue)"/>
+                </g>
+            </svg>
+            <div class="fx-loader-name">EBELTECHS<span>GRAPHIX</span></div>
+            <div class="fx-loader-bar"><i></i></div>
+        </div>
+    </div>
+    <div id="fx-nav-bar" aria-hidden="true"></div>
+    <script>
+        /* Loader: shows once per browser session, never blocks longer than ~4.5s */
+        (function () {
+            var l = document.getElementById('fx-loader'); if (!l) return;
+            try { if (sessionStorage.getItem('fx_seen')) { l.remove(); return; } sessionStorage.setItem('fx_seen', '1'); } catch (e) {}
+            var start = Date.now(), done = false;
+            function hide() {
+                if (done) return; done = true;
+                setTimeout(function () { l.classList.add('fx-done'); setTimeout(function () { l.remove(); }, 800); },
+                           Math.max(0, 1500 - (Date.now() - start)));
+            }
+            if (document.readyState === 'complete') hide(); else window.addEventListener('load', hide);
+            setTimeout(hide, 4500);
+        })();
+    </script>
+
 
     <div class="noise-overlay"></div>
     <div class="mesh-bg">
@@ -598,11 +856,14 @@
             <!-- HERO SECTION WITH GRADIENT OVERLAY, INTRO & BUTTONS -->
             <div class="relative w-full min-h-[85vh] flex items-center justify-center overflow-hidden bg-deep-black">
                 <!-- Hero Image -->
-                <img src="hero-image.jpg" alt="EBELTECHS GRAPHIX Hero" class="absolute inset-0 w-full h-full object-cover opacity-70">
+                <img src="hero-image.jpg" alt="EBELTECHS GRAPHIX Hero" class="fx-kenburns absolute inset-0 w-full h-full object-cover opacity-70">
                 
                 <!-- Gradient Overlays (Bottom-up and Left-to-right for perfect text readability) -->
                 <div class="absolute inset-0 bg-gradient-to-t from-deep-black via-deep-black/60 to-transparent"></div>
                 <div class="absolute inset-0 bg-gradient-to-r from-deep-black/90 via-deep-black/40 to-transparent"></div>
+
+                <!-- Floating particles -->
+                <canvas id="fx-particles" class="absolute inset-0 w-full h-full pointer-events-none" style="z-index:5" aria-hidden="true"></canvas>
 
                 <!-- Hero Content -->
                 <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 w-full pt-20">
@@ -610,6 +871,7 @@
                         <h1 class="text-5xl md:text-7xl font-display font-bold text-white mb-6 leading-tight drop-shadow-lg">
                             Where Innovation <br> <span class="text-transparent bg-clip-text bg-gradient-to-r from-electric-blue to-cyan-400">Meets Design.</span>
                         </h1>
+                        <p class="fx-typed" aria-hidden="true">We craft <b id="fx-typed-word"></b><span class="fx-caret"></span></p>
                         <p class="text-lg md:text-xl text-gray-300 mb-10 leading-relaxed drop-shadow-md">
                             Ebeltechs Graphix is a creative design and digital solutions agency dedicated to transforming ideas into powerful visual experiences. We combine creativity, technology, and strategic thinking to bring your ideas to life.
                         </p>
@@ -627,6 +889,30 @@
                                 <i data-lucide="message-circle" class="w-5 h-5 text-green-400 group-hover:scale-110 transition-transform"></i>
                                 Contact Us
                             </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATS BAND (animated counters). Edit data-count / data-suffix / label to change a number. -->
+            <div class="fx-stats py-14">
+                <div class="max-w-7xl mx-auto px-6 lg:px-8">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-y-10 text-center">
+                        <div class="fx-stat">
+                            <div class="fx-stat-num"><span data-count="6" data-suffix="">0</span></div>
+                            <p>Creative Service Areas</p>
+                        </div>
+                        <div class="fx-stat">
+                            <div class="fx-stat-num"><span data-count="5" data-suffix="">0</span></div>
+                            <p>Step Creative Process</p>
+                        </div>
+                        <div class="fx-stat">
+                            <div class="fx-stat-num"><span data-count="5" data-suffix="">0</span></div>
+                            <p>Portfolio Categories</p>
+                        </div>
+                        <div class="fx-stat">
+                            <div class="fx-stat-num"><span data-count="100" data-suffix="%">0</span></div>
+                            <p>Original Designs</p>
                         </div>
                     </div>
                 </div>
@@ -774,6 +1060,77 @@
                             <div class="w-12 h-12 bg-electric-blue/50 text-white rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-4">5</div>
                             <h4 class="font-bold text-sm mb-2">Delivery</h4>
                             <p class="text-gray-400 text-xs">Providing the completed project in required formats.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TESTIMONIALS (stays hidden until you add real reviews in FX_TESTIMONIALS in the script) -->
+            <div id="fx-testimonials" class="py-24" style="display:none;">
+                <div class="max-w-7xl mx-auto px-6 lg:px-8">
+                    <div class="text-center mb-12">
+                        <span class="fx-eyebrow">Testimonials</span>
+                        <h2 class="text-3xl md:text-4xl font-display font-bold">What Our <span class="text-electric-blue">Clients Say</span></h2>
+                    </div>
+                    <div class="fx-t-wrap" id="fx-t-wrap">
+                        <div class="fx-t-track" id="fx-t-track"></div>
+                        <div class="fx-t-nav">
+                            <button type="button" class="fx-t-btn" id="fx-t-prev" aria-label="Previous testimonial">&#8249;</button>
+                            <div class="fx-t-dots" id="fx-t-dots"></div>
+                            <button type="button" class="fx-t-btn" id="fx-t-next" aria-label="Next testimonial">&#8250;</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div class="py-24 bg-charcoal/20">
+                <div class="max-w-7xl mx-auto px-6 lg:px-8">
+                    <div class="text-center mb-12">
+                        <span class="fx-eyebrow">FAQ</span>
+                        <h2 class="text-3xl md:text-4xl font-display font-bold">Frequently Asked <span class="text-electric-blue">Questions</span></h2>
+                    </div>
+
+                    <div class="fx-faq" id="fx-faq">
+                        <div class="fx-faq-item">
+                            <button type="button" class="fx-faq-q" aria-expanded="false"><span>What services do you offer?</span><i class="fx-faq-icon"></i></button>
+                            <div class="fx-faq-a"><div>
+                                <p>We cover six areas: Graphic Design, Branding &amp; Identity, Web Design &amp; Development, Multimedia Production, Digital &amp; Social Media, and Printing &amp; Merchandise.</p>
+                                <button type="button" class="fx-link" onclick="router('services')">See all capabilities &rarr;</button>
+                            </div></div>
+                        </div>
+                        <div class="fx-faq-item">
+                            <button type="button" class="fx-faq-q" aria-expanded="false"><span>How do I request a quote?</span><i class="fx-faq-icon"></i></button>
+                            <div class="fx-faq-a"><div>
+                                <p>Open the Quote page, describe your project, attach any reference files, then send it to us by Email, WhatsApp or Instagram &mdash; whichever you prefer.</p>
+                                <button type="button" class="fx-link" onclick="router('quote')">Request a quote &rarr;</button>
+                            </div></div>
+                        </div>
+                        <div class="fx-faq-item">
+                            <button type="button" class="fx-faq-q" aria-expanded="false"><span>What does your creative process look like?</span><i class="fx-faq-icon"></i></button>
+                            <div class="fx-faq-a"><div>
+                                <p>Five steps: Understanding (discussing your ideas, goals and requirements), Research, Creation, Refinement (your feedback and adjustments) and Delivery.</p>
+                            </div></div>
+                        </div>
+                        <div class="fx-faq-item">
+                            <button type="button" class="fx-faq-q" aria-expanded="false"><span>Which file formats will I receive?</span><i class="fx-faq-icon"></i></button>
+                            <div class="fx-faq-a"><div>
+                                <p>We deliver the completed project in the formats you need. Tell us how you will use it &mdash; print, web or social media &mdash; when you send your request, and we will prepare the right files.</p>
+                            </div></div>
+                        </div>
+                        <div class="fx-faq-item">
+                            <button type="button" class="fx-faq-q" aria-expanded="false"><span>Do I need an account to work with you?</span><i class="fx-faq-icon"></i></button>
+                            <div class="fx-faq-a"><div>
+                                <p>A client account gives you access to your own workspace on this site. You can sign up or log in any time from the Client Portal link in the menu.</p>
+                                <button type="button" class="fx-link" onclick="router('login')">Open the Client Portal &rarr;</button>
+                            </div></div>
+                        </div>
+                        <div class="fx-faq-item">
+                            <button type="button" class="fx-faq-q" aria-expanded="false"><span>What is the fastest way to reach you?</span><i class="fx-faq-icon"></i></button>
+                            <div class="fx-faq-a"><div>
+                                <p>Tap the Contact Us button to chat with us on WhatsApp, or reach us by email and on our social pages.</p>
+                                <button type="button" class="fx-link" onclick="openContactModal()">Contact us &rarr;</button>
+                            </div></div>
                         </div>
                     </div>
                 </div>
@@ -1852,6 +2209,23 @@
         </section>
     </main>
 
+
+    <!-- PORTFOLIO LIGHTBOX -->
+    <div id="fx-lightbox" role="dialog" aria-modal="true" aria-label="Project preview">
+        <button type="button" class="fx-lb-btn" id="fx-lb-close" aria-label="Close preview">&times;</button>
+        <button type="button" class="fx-lb-btn" id="fx-lb-prev" aria-label="Previous project">&#8249;</button>
+        <button type="button" class="fx-lb-btn" id="fx-lb-next" aria-label="Next project">&#8250;</button>
+        <div class="fx-lb-stage">
+            <img class="fx-lb-img" id="fx-lb-img" alt="">
+            <div class="fx-lb-cap">
+                <h3 id="fx-lb-title"></h3>
+                <span id="fx-lb-cat"></span>
+                <div class="fx-lb-count" id="fx-lb-count"></div>
+                <button type="button" class="fx-lb-cta" id="fx-lb-cta">Request a similar design</button>
+            </div>
+        </div>
+    </div>
+
     <!-- FOOTER -->
     <footer id="main-footer" class="border-t border-white/10 pt-12 pb-8 relative z-10 bg-deep-black">
         <div class="max-w-7xl mx-auto px-6 lg:px-8">
@@ -2786,6 +3160,12 @@ Logo settings: rotation ${logoState.rot}°, scale ${logoState.scale}%, hue ${log
                         <span class="text-electric-blue text-sm capitalize">${item.cat} Design</span>
                     </div>
                 `;
+                div.setAttribute('tabindex', '0');
+                div.setAttribute('role', 'button');
+                div.setAttribute('aria-label', 'View ' + item.title);
+                div.insertAdjacentHTML('beforeend', '<span class="fx-zoom-hint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></span>');
+                div.addEventListener('click', () => openLightbox(filtered, index));
+                div.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(filtered, index); } });
                 grid.appendChild(div);
             });
         }
@@ -3038,6 +3418,250 @@ Logo settings: rotation ${logoState.rot}°, scale ${logoState.scale}%, hue ${log
             closeCheckout();
             alert(`Thank you, ${customerName}! Your order details have been sent to our team for verification. We will process your order once the M-Pesa code (${mpesaCode}) is confirmed.`);
         }
+
+
+        /* =========================================================
+           ENHANCEMENTS: animations + testimonials + lightbox
+        ========================================================= */
+        (function () {
+            'use strict';
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const finePointer  = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+            /* ---------- 1. Page-change progress bar ---------- */
+            const navBar = document.getElementById('fx-nav-bar');
+            if (typeof window.router === 'function' && navBar) {
+                const originalRouter = window.router;
+                window.router = function () {
+                    navBar.classList.remove('run'); void navBar.offsetWidth; navBar.classList.add('run');
+                    return originalRouter.apply(this, arguments);
+                };
+            }
+
+            /* ---------- 2. Hero: typing line ---------- */
+            const typedEl = document.getElementById('fx-typed-word');
+            if (typedEl) {
+                const words = ['Logos', 'Brands', 'Websites', 'Videos', 'Motion Graphics', 'Merchandise'];
+                if (reduceMotion) { typedEl.textContent = words[0]; }
+                else {
+                    let w = 0, c = 0, deleting = false;
+                    (function tick() {
+                        const word = words[w];
+                        c += deleting ? -1 : 1;
+                        typedEl.textContent = word.slice(0, c);
+                        let delay = deleting ? 45 : 95;
+                        if (!deleting && c === word.length) { deleting = true; delay = 1500; }
+                        else if (deleting && c === 0) { deleting = false; w = (w + 1) % words.length; delay = 350; }
+                        setTimeout(tick, delay);
+                    })();
+                }
+            }
+
+            /* ---------- 3. Hero: floating particles (only runs while visible) ---------- */
+            const canvas = document.getElementById('fx-particles');
+            if (canvas && !reduceMotion) {
+                const ctx = canvas.getContext('2d');
+                let W = 0, H = 0, dots = [], running = false, raf = 0;
+                const colors = ['8,126,255', '34,211,238', '112,0,255'];
+
+                function resize() {
+                    const r = canvas.getBoundingClientRect();
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    W = r.width; H = r.height;
+                    if (!W || !H) return;
+                    canvas.width = W * dpr; canvas.height = H * dpr;
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    const n = Math.max(26, Math.min(70, Math.round(W / 22)));
+                    dots = Array.from({ length: n }, () => ({
+                        x: Math.random() * W, y: Math.random() * H,
+                        vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35 - .08,
+                        r: Math.random() * 1.8 + .6, c: colors[(Math.random() * colors.length) | 0]
+                    }));
+                }
+                function frame() {
+                    if (!running) return;
+                    ctx.clearRect(0, 0, W, H);
+                    for (let i = 0; i < dots.length; i++) {
+                        const p = dots[i];
+                        p.x += p.vx; p.y += p.vy;
+                        if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10;
+                        if (p.y < -10) p.y = H + 10; else if (p.y > H + 10) p.y = -10;
+                        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832);
+                        ctx.fillStyle = 'rgba(' + p.c + ',.85)'; ctx.shadowColor = 'rgba(' + p.c + ',.9)'; ctx.shadowBlur = 10; ctx.fill();
+                        ctx.shadowBlur = 0;
+                        for (let j = i + 1; j < dots.length; j++) {
+                            const q = dots[j], dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy;
+                            if (d2 < 11000) {
+                                ctx.strokeStyle = 'rgba(' + p.c + ',' + (0.22 * (1 - d2 / 11000)).toFixed(3) + ')';
+                                ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+                            }
+                        }
+                    }
+                    raf = requestAnimationFrame(frame);
+                }
+                function start() { if (running) return; running = true; resize(); raf = requestAnimationFrame(frame); }
+                function stop()  { running = false; cancelAnimationFrame(raf); }
+
+                if ('IntersectionObserver' in window) {
+                    new IntersectionObserver(es => es.forEach(e => e.isIntersecting && !document.hidden ? start() : stop()), { threshold: 0.05 }).observe(canvas);
+                } else start();
+                if ('ResizeObserver' in window) new ResizeObserver(() => { if (running) resize(); }).observe(canvas);
+                document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+            }
+
+            /* ---------- 4. Scroll reveal ---------- */
+            if (!reduceMotion && 'IntersectionObserver' in window) {
+                const targets = document.querySelectorAll([
+                    '#home h2', '#home .glass-panel', '#home [class*="md:grid-cols-5"] > div', '.fx-stat', '.fx-faq-item',
+                    '#services h2', '#services .glass-panel', '#work h2', '#shop h2', '#quote h2'
+                ].join(','));
+                const io = new IntersectionObserver((entries) => {
+                    entries.forEach(en => {
+                        if (!en.isIntersecting) return;
+                        const el = en.target; io.unobserve(el);
+                        el.classList.add('fx-in');
+                        // hand control back to the element's own hover/transition styles afterwards
+                        setTimeout(() => { el.classList.remove('fx-reveal', 'fx-in'); el.style.transitionDelay = ''; }, 1100);
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+                targets.forEach(el => {
+                    if (el.closest('#login, #workspace, #creative-hub')) return;
+                    const sibs = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
+                    el.style.transitionDelay = (Math.min(sibs, 6) * 90) + 'ms';
+                    el.classList.add('fx-reveal');
+                    io.observe(el);
+                });
+            }
+
+            /* ---------- 5. Count-up numbers ---------- */
+            const counters = document.querySelectorAll('[data-count]');
+            function runCounter(el) {
+                const target = parseFloat(el.dataset.count), suffix = el.dataset.suffix || '';
+                if (reduceMotion) { el.textContent = target + suffix; return; }
+                const dur = 1800, t0 = performance.now();
+                (function step(now) {
+                    const p = Math.min(1, (now - t0) / dur), eased = 1 - Math.pow(1 - p, 3);
+                    el.textContent = Math.round(target * eased) + (p === 1 ? suffix : '');
+                    if (p < 1) requestAnimationFrame(step);
+                })(t0);
+            }
+            if ('IntersectionObserver' in window) {
+                const cio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { cio.unobserve(e.target); runCounter(e.target); } }), { threshold: 0.4 });
+                counters.forEach(c => cio.observe(c));
+            } else counters.forEach(runCounter);
+
+            /* ---------- 6. 3D tilt on cards (desktop only) ---------- */
+            if (finePointer && !reduceMotion) {
+                document.querySelectorAll('#services .glass-panel, #home [class*="lg:grid-cols-4"] > .glass-panel').forEach(card => {
+                    card.classList.add('fx-tilt');
+                    card.addEventListener('mousemove', (e) => {
+                        const r = card.getBoundingClientRect();
+                        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+                        card.style.transform = 'perspective(800px) rotateX(' + (-y * 7).toFixed(2) + 'deg) rotateY(' + (x * 7).toFixed(2) + 'deg) translateY(-4px)';
+                    });
+                    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+                });
+            }
+
+            /* ---------- 7. FAQ accordion (one open at a time) ---------- */
+            document.querySelectorAll('#fx-faq .fx-faq-q').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const item = btn.parentElement, wasOpen = item.classList.contains('open');
+                    document.querySelectorAll('#fx-faq .fx-faq-item.open').forEach(o => {
+                        o.classList.remove('open'); o.querySelector('.fx-faq-q').setAttribute('aria-expanded', 'false');
+                    });
+                    if (!wasOpen) { item.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
+                });
+            });
+
+            /* ---------- 8. Testimonials slider ---------- */
+            /* >>> ADD YOUR REAL CLIENT REVIEWS HERE. The section stays hidden while this list is empty. <<<
+               Example:  { name: 'Jane Doe', role: 'Founder, Example Ltd', quote: 'What the client said.', rating: 5 }  */
+            const FX_TESTIMONIALS = [
+            ];
+            const previewMode = new URLSearchParams(location.search).has('preview-testimonials');
+            const reviews = previewMode ? [
+                { name: 'Sample Client', role: 'Preview only', quote: 'Sample text to preview the slider. Replace this with a real client review.', rating: 5, sample: true },
+                { name: 'Sample Client Two', role: 'Preview only', quote: 'Another sample line so you can see how the slider moves between reviews.', rating: 5, sample: true },
+                { name: 'Sample Client Three', role: 'Preview only', quote: 'A third sample, to show the dots, arrows and auto-play in action.', rating: 4, sample: true }
+            ] : FX_TESTIMONIALS;
+
+            const tSection = document.getElementById('fx-testimonials');
+            if (tSection && reviews.length) {
+                tSection.style.display = '';
+                const track = document.getElementById('fx-t-track'), dotsBox = document.getElementById('fx-t-dots');
+                let cur = 0, timer = null;
+                reviews.forEach((r, i) => {
+                    const s = document.createElement('div'); s.className = 'fx-t-slide' + (i === 0 ? ' is-active' : '');
+                    if (r.sample) { const b = document.createElement('span'); b.className = 'fx-t-badge'; b.textContent = 'SAMPLE'; s.appendChild(b); }
+                    const st = document.createElement('div'); st.className = 'fx-t-stars';
+                    const n = Math.max(0, Math.min(5, r.rating || 5)); st.textContent = '★'.repeat(n) + '☆'.repeat(5 - n); st.setAttribute('aria-label', n + ' out of 5 stars');
+                    const q = document.createElement('p'); q.className = 'fx-t-quote'; q.textContent = r.quote;
+                    const who = document.createElement('div'); who.className = 'fx-t-who';
+                    const av = document.createElement('div'); av.className = 'fx-t-avatar'; av.textContent = (r.name || '?').charAt(0).toUpperCase();
+                    const meta = document.createElement('div');
+                    const nm = document.createElement('div'); nm.className = 'fx-t-name'; nm.textContent = r.name;
+                    const rl = document.createElement('div'); rl.className = 'fx-t-role'; rl.textContent = r.role || '';
+                    meta.append(nm, rl); who.append(av, meta); s.append(st, q, who); track.appendChild(s);
+                    const d = document.createElement('button'); d.type = 'button'; d.className = 'fx-t-dot' + (i === 0 ? ' is-active' : ''); d.setAttribute('aria-label', 'Show testimonial ' + (i + 1));
+                    d.addEventListener('click', () => { go(i); restart(); }); dotsBox.appendChild(d);
+                });
+                const slides = track.children, dots = dotsBox.children;
+                function go(i) {
+                    cur = (i + slides.length) % slides.length;
+                    for (let k = 0; k < slides.length; k++) { slides[k].classList.toggle('is-active', k === cur); dots[k].classList.toggle('is-active', k === cur); }
+                }
+                function restart() { clearInterval(timer); if (!reduceMotion && slides.length > 1) timer = setInterval(() => go(cur + 1), 6500); }
+                document.getElementById('fx-t-prev').addEventListener('click', () => { go(cur - 1); restart(); });
+                document.getElementById('fx-t-next').addEventListener('click', () => { go(cur + 1); restart(); });
+                const wrap = document.getElementById('fx-t-wrap');
+                wrap.addEventListener('mouseenter', () => clearInterval(timer)); wrap.addEventListener('mouseleave', restart);
+                let sx = 0; wrap.addEventListener('touchstart', e => { sx = e.changedTouches[0].clientX; }, { passive: true });
+                wrap.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 45) { go(cur + (dx < 0 ? 1 : -1)); restart(); } }, { passive: true });
+                if (slides.length < 2) document.querySelector('.fx-t-nav').style.display = 'none';
+                restart();
+            }
+
+            /* ---------- 9. Portfolio lightbox ---------- */
+            const lb = document.getElementById('fx-lightbox');
+            let lbItems = [], lbIndex = 0, lastFocus = null;
+            function lbShow() {
+                const it = lbItems[lbIndex]; if (!it) return;
+                const img = document.getElementById('fx-lb-img');
+                img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
+                img.src = it.img.replace('w=600', 'w=1400'); img.alt = it.title;
+                document.getElementById('fx-lb-title').textContent = it.title;
+                document.getElementById('fx-lb-cat').textContent = it.cat + ' design';
+                document.getElementById('fx-lb-count').textContent = (lbIndex + 1) + ' / ' + lbItems.length;
+                const multi = lbItems.length > 1;
+                document.getElementById('fx-lb-prev').style.display = multi ? '' : 'none';
+                document.getElementById('fx-lb-next').style.display = multi ? '' : 'none';
+            }
+            window.openLightbox = function (items, index) {
+                lbItems = items; lbIndex = index; lastFocus = document.activeElement;
+                lbShow(); lb.classList.add('open'); document.body.style.overflow = 'hidden';
+                document.getElementById('fx-lb-close').focus();
+            };
+            function closeLb() {
+                lb.classList.remove('open'); document.body.style.overflow = 'auto';
+                if (lastFocus && lastFocus.focus) lastFocus.focus();
+            }
+            function lbStep(d) { lbIndex = (lbIndex + d + lbItems.length) % lbItems.length; lbShow(); }
+            document.getElementById('fx-lb-close').addEventListener('click', closeLb);
+            document.getElementById('fx-lb-prev').addEventListener('click', () => lbStep(-1));
+            document.getElementById('fx-lb-next').addEventListener('click', () => lbStep(1));
+            document.getElementById('fx-lb-cta').addEventListener('click', () => { closeLb(); router('quote'); });
+            lb.addEventListener('click', (e) => { if (e.target === lb || e.target.classList.contains('fx-lb-stage')) closeLb(); });
+            document.addEventListener('keydown', (e) => {
+                if (!lb.classList.contains('open')) return;
+                if (e.key === 'Escape') closeLb();
+                else if (e.key === 'ArrowLeft') lbStep(-1);
+                else if (e.key === 'ArrowRight') lbStep(1);
+            });
+            let lx = 0;
+            lb.addEventListener('touchstart', e => { lx = e.changedTouches[0].clientX; }, { passive: true });
+            lb.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - lx; if (Math.abs(dx) > 50) lbStep(dx < 0 ? 1 : -1); }, { passive: true });
+        })();
 
         /* =========================================================
            INIT
