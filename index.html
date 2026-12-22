@@ -90,7 +90,7 @@
             animation: fadeIn 0.5s ease-out forwards;
         }
 
-        #workspace.active, #creative-hub.active {
+        #creative-hub.active {
             display: flex;
             height: 100vh;
             overflow: hidden;
@@ -906,6 +906,403 @@
             .fx-kenburns, #home button.rounded-full::after, .fx-caret, .fx-loader-inner svg { animation: none !important; }
             .fx-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
         }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+/* ===== CUSTOMER DASHBOARD (scoped to #workspace) ===== */
+#workspace{
+  --black:#050505; --bg:#0a0a0a; --card:#121212; --card2:#181818;
+  --border:#282828; --gold:#f5b800; --gold2:#d4a017; --gold-light:#ffe27a;
+  --text:#f5f5f5; --muted:#9a9a9a; --green:#22c55e; --blue:#3b82f6;
+  --red:#ef4444; --purple:#a855f7; --orange:#f97316; --cyan:#06b6d4;
+  --radius:16px; --sidebar:260px;
+}
+#workspace *{margin:0;padding:0;box-sizing:border-box}
+#workspace{
+  font-family:'Montserrat',sans-serif; background:var(--bg); color:var(--text);
+  overflow-x:hidden;
+}
+#workspace::before{
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:radial-gradient(900px 500px at 80% -10%, rgba(245,184,0,.10), transparent 60%),
+             radial-gradient(700px 400px at 0% 100%, rgba(245,184,0,.06), transparent 60%);
+}
+#workspace ::-webkit-scrollbar{width:8px;height:8px}
+#workspace ::-webkit-scrollbar-track{background:#0a0a0a}
+#workspace ::-webkit-scrollbar-thumb{background:#333;border-radius:8px}
+#workspace ::-webkit-scrollbar-thumb:hover{background:var(--gold2)}
+#workspace .hidden{display:none!important}
+#workspace a{cursor:pointer;text-decoration:none;color:inherit}
+#workspace button{font-family:inherit;cursor:pointer}
+#workspace input,#workspace select,#workspace textarea{font-family:inherit}
+#workspace .login-screen{
+  position:fixed; inset:0; z-index:999; display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(1000px 600px at 70% 20%, rgba(245,184,0,.14), transparent 60%), #050505;
+  padding:20px;
+}
+#workspace .login-card{
+  width:100%; max-width:440px; background:linear-gradient(145deg,#151515,#0c0c0c);
+  border:1px solid #2c2c2c; border-radius:24px; padding:36px; box-shadow:0 30px 80px rgba(0,0,0,.7);
+}
+#workspace .login-logo{text-align:center;margin-bottom:22px}
+#workspace .login-logo .bars{display:flex;justify-content:center;gap:4px;height:34px;align-items:flex-end;margin-bottom:8px}
+#workspace .login-logo .bars span{display:block;width:7px;background:linear-gradient(180deg,#ffe27a,#f5b800);border-radius:2px}
+#workspace .login-logo h1{font-size:26px;letter-spacing:2px;font-weight:900}
+#workspace .login-logo h1 span{display:block;font-size:15px;letter-spacing:8px;color:var(--gold);font-weight:700;margin-top:2px}
+#workspace .login-logo p{font-size:10px;letter-spacing:2.5px;color:var(--gold);margin-top:8px;font-weight:600}
+#workspace .login-card h2{font-size:20px;margin-bottom:6px}
+#workspace .login-card>p{font-size:13px;color:var(--muted);margin-bottom:22px}
+#workspace .login-card label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px;font-weight:600}
+#workspace .login-card input{
+  width:100%;padding:13px 14px;border-radius:10px;border:1px solid #2c2c2c;background:#0d0d0d;color:#fff;font-size:14px;
+}
+#workspace .login-card input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,184,0,.12)}
+#workspace .login-card .btn{width:100%;justify-content:center;margin-top:20px;padding:14px}
+#workspace .login-demo{margin-top:16px;padding:10px 12px;border-radius:10px;background:rgba(245,184,0,.08);border:1px dashed rgba(245,184,0,.35);font-size:11px;color:var(--gold-light);text-align:center}
+#workspace .login-switch{text-align:center;font-size:12px;color:var(--muted);margin-top:18px}
+#workspace .login-switch a{color:var(--gold);font-weight:700}
+#workspace .app{display:flex;min-height:100vh;position:relative;z-index:1}
+#workspace .sidebar{
+  width:var(--sidebar);flex:0 0 var(--sidebar);background:#080808;border-right:1px solid #1f1f1f;
+  position:fixed;inset:0 auto 0 0;z-index:60;display:flex;flex-direction:column;padding:22px 16px 16px;
+  transition:transform .28s ease; overflow-y:auto;
+}
+#workspace .brand{text-align:center;padding:6px 0 20px;border-bottom:1px solid #1c1c1c;margin-bottom:16px}
+#workspace .brand .bars{display:flex;justify-content:center;gap:3px;height:26px;align-items:flex-end;margin-bottom:6px}
+#workspace .brand .bars span{width:6px;background:linear-gradient(180deg,#ffe27a,#f5b800);border-radius:2px;display:block}
+#workspace .brand h1{font-size:19px;font-weight:900;letter-spacing:1px}
+#workspace .brand h1 span{display:block;font-size:12px;letter-spacing:6px;color:var(--gold);font-weight:700}
+#workspace .brand p{font-size:7px;letter-spacing:1.5px;color:var(--gold);margin-top:5px;font-weight:600}
+#workspace .nav{display:flex;flex-direction:column;gap:4px}
+#workspace .nav-item{
+  display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:11px;color:#c9c9c9;
+  font-size:13px;font-weight:600;transition:.2s;position:relative;border:1px solid transparent;
+}
+#workspace .nav-item i{width:18px;text-align:center;font-size:14px;color:#8f8f8f;transition:.2s}
+#workspace .nav-item:hover{background:#141414;color:#fff}
+#workspace .nav-item:hover i{color:var(--gold)}
+#workspace .nav-item.active{
+  background:linear-gradient(90deg,#f5b800,#ffd95a);color:#0a0a0a;
+  box-shadow:0 8px 24px rgba(245,184,0,.25);
+}
+#workspace .nav-item.active i{color:#0a0a0a}
+#workspace .nav-item .badge{
+  margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:800;
+  min-width:20px;height:20px;border-radius:20px;display:flex;align-items:center;justify-content:center;padding:0 6px;
+}
+#workspace .nav-divider{height:1px;background:#1d1d1d;margin:10px 4px}
+#workspace .nav-item.admin{color:var(--gold-light);border:1px dashed rgba(245,184,0,.25);margin-top:8px}
+#workspace .sidebar-footer{margin-top:auto;padding-top:16px}
+#workspace .premium-card{
+  border-radius:16px;padding:18px 16px;text-align:center;
+  background:radial-gradient(circle at 50% 0%, rgba(245,184,0,.22), transparent 60%), #101010;
+  border:1px solid rgba(245,184,0,.35);position:relative;overflow:hidden;
+}
+#workspace .premium-card::after{content:'';position:absolute;inset:auto -20% -40% -20%;height:80px;background:var(--gold);filter:blur(40px);opacity:.25}
+#workspace .premium-card i{color:var(--gold);font-size:22px;margin-bottom:8px}
+#workspace .premium-card h4{font-size:14px;color:var(--gold-light);margin-bottom:4px}
+#workspace .premium-card p{font-size:10px;color:var(--muted);margin-bottom:12px;letter-spacing:.5px}
+#workspace .premium-card .btn{width:100%;justify-content:center;font-size:11px;padding:9px}
+#workspace .main{flex:1;margin-left:var(--sidebar);min-width:0;display:flex;flex-direction:column}
+#workspace .topbar{
+  height:74px;display:flex;align-items:center;gap:18px;padding:0 26px;
+  background:rgba(8,8,8,.88);backdrop-filter:blur(14px);border-bottom:1px solid #1e1e1e;
+  position:sticky;top:0;z-index:50;
+}
+#workspace .menu-toggle{display:none;background:#151515;border:1px solid #2b2b2b;color:#fff;width:40px;height:40px;border-radius:10px}
+#workspace .search-box{
+  flex:1;max-width:560px;display:flex;align-items:center;gap:10px;background:#111;border:1px solid #262626;
+  border-radius:12px;padding:0 14px;height:44px;
+}
+#workspace .search-box i{color:#777}
+#workspace .search-box input{background:transparent;border:none;color:#fff;width:100%;font-size:13px;outline:none}
+#workspace .topbar-right{margin-left:auto;display:flex;align-items:center;gap:16px}
+#workspace .icon-btn{
+  position:relative;width:42px;height:42px;border-radius:12px;background:#111;border:1px solid #262626;color:#ddd;font-size:16px;
+}
+#workspace .icon-btn:hover{border-color:var(--gold);color:var(--gold)}
+#workspace .icon-btn .badge{
+  position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:10px;font-weight:800;
+  min-width:18px;height:18px;border-radius:18px;display:flex;align-items:center;justify-content:center;
+}
+#workspace .profile-chip{display:flex;align-items:center;gap:10px;cursor:pointer;padding:5px 8px;border-radius:12px}
+#workspace .profile-chip:hover{background:#131313}
+#workspace .avatar{
+  width:40px;height:40px;border-radius:50%;background:linear-gradient(145deg,#f5b800,#8a6500);
+  display:flex;align-items:center;justify-content:center;font-weight:900;color:#111;overflow:hidden;flex:0 0 40px;
+}
+#workspace .avatar img{width:100%;height:100%;object-fit:cover}
+#workspace .profile-chip .name{font-size:13px;font-weight:700;line-height:1.2}
+#workspace .profile-chip .role{font-size:10px;color:var(--muted)}
+#workspace .profile-chip .fa-chevron-down{font-size:10px;color:#777}
+#workspace .content{padding:26px;max-width:1680px;width:100%;margin:0 auto}
+#workspace .loading{padding:80px;text-align:center;color:var(--gold);font-size:14px}
+#workspace .loading i{margin-right:8px}
+#workspace .btn{
+  display:inline-flex;align-items:center;gap:8px;border:none;border-radius:10px;padding:11px 18px;
+  font-size:12px;font-weight:800;transition:.2s;white-space:nowrap;
+}
+#workspace .btn-gold{background:linear-gradient(90deg,#f5b800,#ffd95a);color:#0a0a0a;box-shadow:0 8px 22px rgba(245,184,0,.22)}
+#workspace .btn-gold:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(245,184,0,.32)}
+#workspace .btn-outline{background:transparent;border:1px solid #3a3a3a;color:#eee}
+#workspace .btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+#workspace .btn-ghost{background:#171717;color:#ddd;border:1px solid #2b2b2b}
+#workspace .btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+#workspace .btn-danger{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.45);color:#ff8a8a}
+#workspace .btn-sm{padding:7px 11px;font-size:11px;border-radius:8px}
+#workspace .btn-block{width:100%;justify-content:center}
+#workspace .btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+#workspace .card{
+  background:linear-gradient(145deg,#151515,#0f0f0f);border:1px solid #262626;border-radius:var(--radius);
+  padding:20px;position:relative;overflow:hidden;
+}
+#workspace .card-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+#workspace .card-title h3{font-size:15px;display:flex;align-items:center;gap:9px}
+#workspace .card-title h3::before{content:'';width:4px;height:17px;background:var(--gold);border-radius:3px;display:inline-block}
+#workspace .card-title a{font-size:11px;color:var(--gold);font-weight:700}
+#workspace .hero{
+  border-radius:20px;padding:30px 32px;margin-bottom:22px;position:relative;overflow:hidden;
+  background:linear-gradient(110deg,#0d0d0d 0%, #17130a 45%, #3a2b05 100%);
+  border:1px solid rgba(245,184,0,.32);min-height:220px;display:flex;align-items:center;
+}
+#workspace .hero::before{
+  content:'';position:absolute;right:-40px;top:-60px;width:420px;height:420px;
+  background:radial-gradient(circle,rgba(245,184,0,.32),transparent 62%);filter:blur(10px);
+}
+#workspace .hero::after{
+  content:'\f109';font-family:'Font Awesome 6 Free';font-weight:900;position:absolute;right:60px;bottom:-30px;
+  font-size:170px;color:rgba(245,184,0,.10);transform:rotate(-8deg);
+}
+#workspace .hero-content{position:relative;z-index:2;max-width:620px}
+#workspace .hero h1{font-size:30px;line-height:1.15;font-style:italic;font-weight:800}
+#workspace .hero h1 span{display:block;color:var(--gold);font-style:normal}
+#workspace .hero p{font-size:13px;color:#d6d6d6;margin:12px 0 20px}
+#workspace .dashboard-grid{display:grid;grid-template-columns:1fr 330px;gap:22px}
+#workspace .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+#workspace .stat-card{
+  display:flex;align-items:center;gap:14px;cursor:pointer;transition:.2s;
+}
+#workspace .stat-card:hover{transform:translateY(-3px);border-color:rgba(245,184,0,.35)}
+#workspace .stat-icon{
+  width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 52px;
+}
+#workspace .stat-info .num{font-size:24px;font-weight:900;line-height:1}
+#workspace .stat-info .label{font-size:11px;color:var(--muted);margin-top:4px}
+#workspace .stat-info .trend{font-size:10px;color:var(--green);margin-top:4px;font-weight:700}
+#workspace .projects-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+#workspace .project-card{
+  background:#111;border:1px solid #252525;border-radius:14px;overflow:hidden;transition:.2s;cursor:pointer;
+}
+#workspace .project-card:hover{transform:translateY(-4px);border-color:rgba(245,184,0,.45);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+#workspace .project-thumb{
+  height:126px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  position:relative;overflow:hidden;text-align:center;padding:10px;
+}
+#workspace .project-thumb::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.6))}
+#workspace .project-thumb i,#workspace .project-thumb span{position:relative;z-index:2}
+#workspace .project-thumb i{font-size:30px;color:var(--gold)}
+#workspace .project-thumb span{font-size:11px;font-weight:800;letter-spacing:1px;color:#fff;text-transform:uppercase}
+#workspace .project-body{padding:12px}
+#workspace .project-body h4{font-size:12.5px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#workspace .project-meta{display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--muted)}
+#workspace .status{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;padding:4px 8px;border-radius:20px}
+#workspace .status.completed{background:rgba(34,197,94,.12);color:#4ade80}
+#workspace .status.inprogress{background:rgba(59,130,246,.14);color:#60a5fa}
+#workspace .status.pending{background:rgba(245,184,0,.13);color:var(--gold-light)}
+#workspace .status.revision{background:rgba(168,85,247,.14);color:#c084fc}
+#workspace .status.cancelled{background:rgba(239,68,68,.13);color:#f87171}
+#workspace .services-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+#workspace .service-item{
+  background:#111;border:1px solid #242424;border-radius:12px;padding:14px 8px;text-align:center;cursor:pointer;transition:.2s;
+}
+#workspace .service-item:hover{border-color:var(--gold);transform:translateY(-2px)}
+#workspace .service-item i{font-size:20px;color:var(--gold);margin-bottom:8px;display:block}
+#workspace .service-item span{font-size:10px;color:#ddd;font-weight:600;line-height:1.3;display:block}
+#workspace .right-col{display:flex;flex-direction:column;gap:18px}
+#workspace .account-card{text-align:center}
+#workspace .account-card .avatar{width:74px;height:74px;font-size:24px;margin:0 auto 12px}
+#workspace .account-card h4{font-size:15px}
+#workspace .account-card .verified{color:var(--cyan);font-size:12px;margin-left:4px}
+#workspace .account-card .email,#workspace .account-card .phone{font-size:11px;color:var(--muted);margin-top:6px}
+#workspace .account-card .phone i{color:var(--green);margin-right:5px}
+#workspace .account-card .country{font-size:11px;color:var(--muted);margin-top:5px}
+#workspace .account-card .btn{margin-top:14px}
+#workspace .quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#workspace .quick-action{
+  display:flex;align-items:center;gap:8px;background:#111;border:1px solid #252525;border-radius:10px;padding:10px;
+  font-size:10.5px;font-weight:700;color:#ddd;transition:.2s;
+}
+#workspace .quick-action:hover{border-color:var(--gold);color:var(--gold)}
+#workspace .quick-action i{color:var(--gold);font-size:13px}
+#workspace .promo-card{
+  background:linear-gradient(135deg,#151005,#2a1f05);border:1px solid rgba(245,184,0,.38);
+}
+#workspace .promo-card h4{font-size:14px;color:var(--gold-light);margin-bottom:6px}
+#workspace .promo-card p{font-size:11px;color:#bbb;margin-bottom:12px}
+#workspace .activity-chart{display:flex;align-items:flex-end;gap:12px;height:150px;padding:14px 6px 0}
+#workspace .chart-bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+#workspace .chart-bar .bar{
+  width:100%;max-width:36px;background:linear-gradient(180deg,#f5b800,#6b4e00);border-radius:7px 7px 3px 3px;
+  transition:height .5s ease;min-height:6px;
+}
+#workspace .chart-bar label{font-size:9px;color:var(--muted)}
+#workspace .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#workspace .form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+#workspace .form-group.full{grid-column:1/-1}
+#workspace .form-group label{font-size:11px;font-weight:700;color:#c9c9c9}
+#workspace .form-group label .req{color:var(--red)}
+#workspace .form-control{
+  background:#0d0d0d;border:1px solid #2b2b2b;border-radius:10px;padding:12px 13px;color:#fff;font-size:13px;width:100%;
+}
+#workspace .form-control:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,184,0,.10)}
+#workspace textarea.form-control{min-height:100px;resize:vertical}
+#workspace .form-hint{font-size:10px;color:var(--muted)}
+#workspace .file-drop{
+  border:1px dashed #3a3a3a;border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:11px;background:#0d0d0d;
+}
+#workspace .file-drop input{margin-top:8px;color:#aaa}
+#workspace .filter-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+#workspace .filter-tab{
+  background:#111;border:1px solid #2a2a2a;color:#bbb;border-radius:20px;padding:8px 14px;font-size:11px;font-weight:700;
+}
+#workspace .filter-tab.active{background:linear-gradient(90deg,#f5b800,#ffd95a);color:#0a0a0a;border-color:transparent}
+#workspace .projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+#workspace .empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+#workspace .empty-state i{font-size:44px;color:#333;margin-bottom:14px;display:block}
+#workspace .empty-state h4{color:#ddd;margin-bottom:6px}
+#workspace .track-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:20px}
+#workspace .progress-wrap{background:#0d0d0d;border:1px solid #262626;border-radius:12px;padding:14px}
+#workspace .progress-bar{height:8px;background:#222;border-radius:10px;overflow:hidden;margin-top:8px}
+#workspace .progress-fill{height:100%;background:linear-gradient(90deg,#f5b800,#ffd95a);border-radius:10px;transition:width .5s}
+#workspace .timeline{position:relative;padding-left:34px;margin-top:10px}
+#workspace .timeline::before{content:'';position:absolute;left:12px;top:6px;bottom:6px;width:2px;background:#252525}
+#workspace .timeline-step{position:relative;padding-bottom:20px}
+#workspace .timeline-step::before{
+  content:'\f00c';font-family:'Font Awesome 6 Free';font-weight:900;position:absolute;left:-33px;top:0;
+  width:24px;height:24px;border-radius:50%;background:#1a1a1a;border:2px solid #333;color:#555;
+  display:flex;align-items:center;justify-content:center;font-size:10px;
+}
+#workspace .timeline-step.done::before{background:var(--gold);border-color:var(--gold);color:#111}
+#workspace .timeline-step .step-title{font-size:12.5px;font-weight:700;color:#ddd}
+#workspace .timeline-step.done .step-title{color:#fff}
+#workspace .timeline-step .step-date{font-size:10px;color:var(--muted);margin-top:3px}
+#workspace .quotation-card{margin-bottom:16px}
+#workspace .quotation-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+#workspace .quotation-head h4{font-size:14px}
+#workspace .quotation-head .qnum{font-size:11px;color:var(--gold);font-weight:700}
+#workspace .table-wrap{overflow-x:auto}
+#workspace table{width:100%;border-collapse:collapse;font-size:12px}
+#workspace th{text-align:left;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px;padding:10px 8px;border-bottom:1px solid #262626}
+#workspace td{padding:11px 8px;border-bottom:1px solid #1f1f1f;color:#ddd}
+#workspace tr:last-child td{border-bottom:none}
+#workspace .total-row td{font-weight:800;color:var(--gold-light);border-top:1px solid #333}
+#workspace .action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#workspace .payment-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+#workspace .pay-stat{text-align:center}
+#workspace .pay-stat .val{font-size:21px;font-weight:900;color:var(--gold-light)}
+#workspace .pay-stat .lbl{font-size:10px;color:var(--muted);margin-top:4px}
+#workspace .badge-pay{font-size:10px;font-weight:800;padding:4px 8px;border-radius:20px}
+#workspace .badge-pay.verified{background:rgba(34,197,94,.13);color:#4ade80}
+#workspace .badge-pay.pending{background:rgba(245,184,0,.13);color:var(--gold-light)}
+#workspace .badge-pay.failed{background:rgba(239,68,68,.13);color:#f87171}
+#workspace .chat-layout{display:grid;grid-template-columns:260px 1fr;gap:18px;min-height:520px}
+#workspace .conversation-list{background:#101010;border:1px solid #262626;border-radius:14px;padding:10px;overflow-y:auto;max-height:600px}
+#workspace .conv-item{padding:11px;border-radius:10px;cursor:pointer;border:1px solid transparent;margin-bottom:6px}
+#workspace .conv-item:hover{background:#161616}
+#workspace .conv-item.active{background:rgba(245,184,0,.10);border-color:rgba(245,184,0,.35)}
+#workspace .conv-item h5{font-size:11.5px;margin-bottom:3px}
+#workspace .conv-item p{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#workspace .chat-panel{background:#101010;border:1px solid #262626;border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+#workspace .chat-head{padding:14px 16px;border-bottom:1px solid #242424;display:flex;justify-content:space-between;align-items:center}
+#workspace .chat-head h4{font-size:13px}
+#workspace .chat-head span{font-size:10px;color:var(--muted)}
+#workspace .chat-body{flex:1;padding:16px;overflow-y:auto;max-height:430px;display:flex;flex-direction:column;gap:12px}
+#workspace .msg{max-width:78%;padding:10px 13px;border-radius:13px;font-size:12px;line-height:1.5;position:relative}
+#workspace .msg.customer{align-self:flex-end;background:linear-gradient(135deg,#f5b800,#c89400);color:#0a0a0a;border-bottom-right-radius:4px}
+#workspace .msg.admin{align-self:flex-start;background:#1a1a1a;border:1px solid #2c2c2c;color:#eee;border-bottom-left-radius:4px}
+#workspace .msg .meta{font-size:9px;opacity:.7;margin-top:5px;display:block}
+#workspace .msg .attachment{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:10px;font-weight:700;color:inherit;text-decoration:underline}
+#workspace .chat-input{padding:12px;border-top:1px solid #242424;display:flex;gap:8px;align-items:center;background:#0d0d0d}
+#workspace .chat-input input[type=text]{flex:1;background:#151515;border:1px solid #2b2b2b;border-radius:10px;padding:11px;color:#fff;font-size:12px;outline:none}
+#workspace .chat-input input[type=text]:focus{border-color:var(--gold)}
+#workspace .chat-input label.icon-btn{display:flex;align-items:center;justify-content:center;cursor:pointer}
+#workspace .files-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+#workspace .file-card{background:#111;border:1px solid #252525;border-radius:13px;overflow:hidden;transition:.2s}
+#workspace .file-card:hover{border-color:rgba(245,184,0,.4)}
+#workspace .file-preview{height:120px;background:#0b0b0b;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#workspace .file-preview img{width:100%;height:100%;object-fit:cover}
+#workspace .file-preview i{font-size:36px;color:var(--gold)}
+#workspace .file-info{padding:12px}
+#workspace .file-info h5{font-size:11.5px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#workspace .file-info p{font-size:10px;color:var(--muted);margin-bottom:8px}
+#workspace .file-actions{display:flex;gap:6px}
+#workspace .notif-item{display:flex;gap:13px;padding:14px;border-radius:12px;border:1px solid #242424;background:#101010;margin-bottom:10px}
+#workspace .notif-item.unread{border-color:rgba(245,184,0,.35);background:rgba(245,184,0,.045)}
+#workspace .notif-icon{width:38px;height:38px;border-radius:10px;background:#1a1a1a;display:flex;align-items:center;justify-content:center;color:var(--gold);flex:0 0 38px}
+#workspace .notif-body{flex:1;min-width:0}
+#workspace .notif-body h5{font-size:12px;margin-bottom:3px}
+#workspace .notif-body p{font-size:11px;color:var(--muted);line-height:1.45}
+#workspace .notif-body .time{font-size:9.5px;color:#777;margin-top:5px;display:block}
+#workspace .notif-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#workspace .meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0}
+#workspace .meta-box{background:#0d0d0d;border:1px solid #252525;border-radius:10px;padding:11px}
+#workspace .meta-box label{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+#workspace .meta-box div{font-size:12px;font-weight:700;margin-top:4px}
+#workspace .modal-root{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
+#workspace .modal-card{width:100%;max-width:560px;max-height:90vh;overflow-y:auto;background:linear-gradient(145deg,#171717,#0d0d0d);border:1px solid #333;border-radius:20px;padding:24px;box-shadow:0 30px 90px rgba(0,0,0,.8)}
+#workspace .modal-card.wide{max-width:760px}
+#workspace .modal-card h3{font-size:17px;margin-bottom:8px;display:flex;align-items:center;gap:9px}
+#workspace .modal-card h3 i{color:var(--gold)}
+#workspace .modal-card>p{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:16px}
+#workspace .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+#workspace .toast-root{position:fixed;right:20px;bottom:20px;z-index:300;display:flex;flex-direction:column;gap:10px;max-width:340px}
+#workspace .toast{
+  background:#161616;border:1px solid #2f2f2f;border-left:4px solid var(--gold);border-radius:11px;padding:13px 15px;
+  font-size:12px;box-shadow:0 14px 36px rgba(0,0,0,.6);animation:slideIn .3s ease;
+}
+#workspace .toast.error{border-left-color:var(--red)}
+#workspace .toast.success{border-left-color:var(--green)}
+@keyframes slideIn{from{transform:translateX(30px);opacity:0}to{transform:translateX(0);opacity:1}}
+#workspace .admin-banner{background:rgba(245,184,0,.08);border:1px dashed rgba(245,184,0,.4);border-radius:12px;padding:13px 16px;font-size:11px;color:var(--gold-light);margin-bottom:18px}
+#workspace .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#workspace .pending-pay{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid #262626;border-radius:10px;margin-bottom:8px;font-size:11px}
+@media(max-width:1280px){
+#workspace .dashboard-grid{grid-template-columns:1fr}
+#workspace .services-grid{grid-template-columns:repeat(4,1fr)}
+#workspace .projects-row{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:1100px){
+#workspace .sidebar{transform:translateX(-100%)}
+#workspace .sidebar.open{transform:translateX(0)}
+#workspace .main{margin-left:0}
+#workspace .menu-toggle{display:block}
+#workspace .stats-grid{grid-template-columns:repeat(2,1fr)}
+#workspace .chat-layout{grid-template-columns:1fr}
+#workspace .conversation-list{max-height:220px}
+}
+@media(max-width:720px){
+#workspace .content{padding:16px}
+#workspace .topbar{padding:0 14px;gap:10px;height:66px}
+#workspace .search-box{display:none}
+#workspace .hero{padding:22px;min-height:200px}
+#workspace .hero h1{font-size:22px}
+#workspace .hero::after{font-size:110px;right:10px}
+#workspace .stats-grid{grid-template-columns:1fr 1fr;gap:10px}
+#workspace .projects-row{grid-template-columns:1fr}
+#workspace .services-grid{grid-template-columns:repeat(2,1fr)}
+#workspace .form-grid{grid-template-columns:1fr}
+#workspace .payment-stats{grid-template-columns:1fr}
+#workspace .admin-grid{grid-template-columns:1fr}
+#workspace .profile-chip .name,#workspace .profile-chip .role,#workspace .profile-chip .fa-chevron-down{display:none}
+#workspace .quick-actions{grid-template-columns:1fr 1fr}
+#workspace .quotation-head{flex-direction:column}
+}
+
+#workspace.page-section.active{display:block;min-height:100vh}
+#workspace h1,#workspace h2,#workspace h3,#workspace h4,#workspace h5{font-weight:700}
+#workspace img{display:inline}
     </style>
 </head>
 <body class="font-sans antialiased selection:bg-electric-blue selection:text-white">
@@ -2319,82 +2716,78 @@
             </div>
         </section>
 
-        <!-- WORKSPACE -->
-        <section id="workspace" class="page-section" style="padding: 0; margin: 0; width: 100%;">
-            <div class="flex w-full h-screen overflow-hidden bg-dash-bg">
-                <aside class="w-64 bg-dash-panel border-r border-dash-border flex flex-col shrink-0 hidden md:flex">
-                    <div class="h-20 flex items-center px-6 border-b border-dash-border">
-                        <span class="font-display font-bold text-xl text-white tracking-widest flex items-center gap-2">
-                            <i data-lucide="hexagon" class="text-electric-blue w-6 h-6"></i> CLIENT PORTAL
-                        </span>
-                    </div>
-                    <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-                        <button class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-white bg-[#2C2E36] transition-all">
-                            <i data-lucide="layout-dashboard" class="w-5 h-5 text-electric-blue"></i> Dashboard
-                        </button>
-                        <button onclick="router('quote')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-dash-text hover:text-white hover:bg-[#2C2E36] transition-all">
-                            <i data-lucide="plus-circle" class="w-5 h-5"></i> New Project
-                        </button>
-                        <button onclick="router('creative-hub')" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-dash-text hover:text-white hover:bg-[#2C2E36] transition-all">
-                            <i data-lucide="wand-2" class="w-5 h-5"></i> Creative Hub
-                        </button>
-                    </nav>
-                    <div class="p-4 border-t border-dash-border">
-                        <button onclick="logoutCustomer()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-red-400 hover:bg-red-500/10 transition-all">
-                            <i data-lucide="log-out" class="w-5 h-5"></i> Logout
-                        </button>
-                    </div>
-                </aside>
+        <!-- WORKSPACE (customer dashboard) -->
+        <section id="workspace" class="page-section">
+<!-- APP -->
+<div id="app" class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="bars">
+        <span style="height:10px"></span><span style="height:22px"></span><span style="height:16px"></span>
+        <span style="height:28px"></span><span style="height:14px"></span><span style="height:20px"></span>
+        <span style="height:8px"></span>
+      </div>
+      <h1>EBELTECHS<span>GRAPHIX</span></h1>
+      <p>WHERE INNOVATION MEETS DESIGN.</p>
+    </div>
+    <nav class="nav">
+      <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')"><i class="fas fa-house"></i><span>Dashboard</span></a>
+      <a class="nav-item" data-page="projects" onclick="navigate('projects')"><i class="fas fa-folder-open"></i><span>My Projects</span></a>
+      <a class="nav-item" data-page="new-project" onclick="navigate('new-project')"><i class="fas fa-pen-ruler"></i><span>Request Design</span></a>
+      <a class="nav-item" data-page="services" onclick="navigate('services')"><i class="fas fa-layer-group"></i><span>Explore Services</span></a>
+      <a class="nav-item" data-page="messages" onclick="navigate('messages')"><i class="fas fa-envelope"></i><span>Messages</span><span class="badge hidden" id="badge-messages">0</span></a>
+      <a class="nav-item" data-page="notifications" onclick="navigate('notifications')"><i class="fas fa-bell"></i><span>Notifications</span><span class="badge hidden" id="badge-notifications">0</span></a>
+      <div class="nav-divider"></div>
+      <a class="nav-item" data-page="quotations" onclick="navigate('quotations')"><i class="fas fa-file-invoice-dollar"></i><span>Quotations</span></a>
+      <a class="nav-item" data-page="files" onclick="navigate('files')"><i class="fas fa-cloud-arrow-up"></i><span>My Files</span></a>
+      <a class="nav-item" data-page="revision" onclick="navigate('revision')"><i class="fas fa-rotate"></i><span>Revision Request</span></a>
+      <div class="nav-divider"></div>
+      <a class="nav-item" data-page="profile" onclick="navigate('profile')"><i class="fas fa-user"></i><span>Profile Settings</span></a>
+      <a class="nav-item" data-page="payments" onclick="navigate('payments')"><i class="fas fa-credit-card"></i><span>Payment History</span></a>
+      <a class="nav-item" data-page="support" onclick="navigate('support')"><i class="fas fa-circle-question"></i><span>Support</span></a>
+      <a class="nav-item" data-page="logout" onclick="logout()"><i class="fas fa-right-from-bracket"></i><span>Logout</span></a>
+      <a class="nav-item" onclick="router('home')"><i class="fas fa-globe"></i><span>Back to Website</span></a>
+      <a class="nav-item" onclick="router('creative-hub')"><i class="fas fa-wand-magic-sparkles"></i><span>Creative Hub</span></a>
+      <a class="nav-item admin hidden" data-page="admin" onclick="navigate('admin')"><i class="fas fa-flask"></i><span>Admin Demo</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="premium-card">
+        <i class="fas fa-crown"></i>
+        <h4>Premium Creative Solutions</h4>
+        <p>Design. Innovate. Inspire.</p>
+        <button class="btn btn-gold" onclick="upgradePlan()">Upgrade Plan <i class="fas fa-arrow-right"></i></button>
+      </div>
+    </div>
+  </aside>
 
-                <main class="flex-1 flex flex-col min-w-0 bg-dash-bg">
-                    <header class="h-20 flex items-center justify-between px-8 border-b border-dash-border shrink-0 bg-dash-bg">
-                        <div>
-                            <h1 class="text-2xl font-bold text-white">Good morning, <span id="welcome-name" class="text-electric-blue">Client</span>!</h1>
-                        </div>
-                        <div class="flex items-center gap-4">
-                            <div class="w-10 h-10 rounded-full bg-electric-blue/20 text-electric-blue flex items-center justify-center font-bold">
-                                <span id="profile-initial">C</span>
-                            </div>
-                        </div>
-                    </header>
-                    <div class="flex-1 overflow-y-auto p-8">
-                        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-                            <div class="xl:col-span-2 space-y-6">
-                                <div class="grid grid-cols-3 gap-4">
-                                    <div class="glass-panel p-4 rounded-xl border-l-4 border-electric-blue bg-dash-panel">
-                                        <p class="text-xs text-dash-text mb-1">Total Projects</p><h3 class="text-xl font-bold text-white">1</h3>
-                                    </div>
-                                    <div class="glass-panel p-4 rounded-xl border-l-4 border-yellow-500 bg-dash-panel">
-                                        <p class="text-xs text-dash-text mb-1">Active</p><h3 class="text-xl font-bold text-white">1</h3>
-                                    </div>
-                                    <div class="glass-panel p-4 rounded-xl border-l-4 border-green-500 bg-dash-panel">
-                                        <p class="text-xs text-dash-text mb-1">Completed</p><h3 class="text-xl font-bold text-white">0</h3>
-                                    </div>
-                                </div>
-                                <div class="glass-panel rounded-2xl p-6 bg-dash-panel border-dash-border">
-                                    <div class="flex justify-between items-center mb-6">
-                                        <h3 class="text-lg font-bold text-white">Project Timeline: TechStart Branding</h3>
-                                    </div>
-                                    <div class="space-y-4">
-                                        <div class="flex items-center gap-4 text-xs text-dash-text">
-                                            <div class="w-24 text-right">Phase 1</div>
-                                            <div class="flex-1 h-8 bg-dash-bg rounded relative border border-dash-border">
-                                                <div class="absolute top-1 bottom-1 left-[10%] w-[30%] bg-green-400/20 border-l-2 border-green-400 rounded-r text-green-400 flex items-center px-2 font-bold">Completed</div>
-                                            </div>
-                                        </div>
-                                        <div class="flex items-center gap-4 text-xs text-dash-text">
-                                            <div class="w-24 text-right">Phase 2</div>
-                                            <div class="flex-1 h-8 bg-dash-bg rounded relative border border-dash-border">
-                                                <div class="absolute top-1 bottom-1 left-[35%] w-[35%] bg-electric-blue/20 border-l-2 border-electric-blue rounded-r text-electric-blue flex items-center px-2 font-bold animate-pulse">In Progress</div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </main>
-            </div>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <div class="search-box">
+        <i class="fas fa-search"></i>
+        <input id="globalSearch" placeholder="Search for designs, services..." onkeydown="if(event.key==='Enter'){searchProjects(this.value)}">
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" onclick="navigate('notifications')" title="Notifications">
+          <i class="fas fa-bell"></i><span class="badge" id="topNotifBadge">0</span>
+        </button>
+        <div class="profile-chip" onclick="navigate('profile')">
+          <div class="avatar" id="topAvatar">EO</div>
+          <div>
+            <div class="name" id="topName">Ebeltravour Okello</div>
+            <div class="role">Valued Customer</div>
+          </div>
+          <i class="fas fa-chevron-down"></i>
+        </div>
+      </div>
+    </header>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<div id="modalRoot" class="modal-root hidden"></div>
+<div id="toastRoot" class="toast-root"></div>
+
         </section>
     </main>
 
@@ -2650,12 +3043,1810 @@
     </div>
 
     <script>
+/* ===== CUSTOMER DASHBOARD ===== */
+(function(){
+'use strict';
+/* ============================================================
+   EBELTECHS GRAPHIX – CUSTOMER DASHBOARD
+   Full client-side implementation with localStorage persistence.
+   Admin synchronization is simulated via the Admin Demo panel.
+   ============================================================ */
+
+let state = null;
+const ADMIN_DEMO = false; // true shows the Admin Demo panel. Keep false on the live site: it lets anyone verify payments.
+const STORAGE_KEY = 'ebg_state_v1';
+const SERVICE_CATEGORIES = [
+  'Logo Design','Brand Identity','Poster and Flyer Design','Social Media Graphics',
+  'Website Design','Video Editing','Lyric Video Production','Motion Graphics and Animation',
+  'Advertising Design','T-shirt and Merchandise Design','Other Creative Services'
+];
+const TIMELINE_STEPS = [
+  'Project Submitted','Request Reviewed','Quotation Prepared','Customer Approval',
+  'Project In Progress','Design Review','Revisions','Final Approval',
+  'Project Completed','Files Delivered'
+];
+const SERVICE_ICONS = {
+  'Logo Design':'fa-pen-nib','Brand Identity':'fa-gem','Poster and Flyer Design':'fa-image',
+  'Social Media Graphics':'fa-hashtag','Website Design':'fa-code','Video Editing':'fa-video',
+  'Lyric Video Production':'fa-music','Motion Graphics and Animation':'fa-wand-magic-sparkles',
+  'Advertising Design':'fa-bullhorn','T-shirt and Merchandise Design':'fa-shirt',
+  'Other Creative Services':'fa-star'
+};
+
+/* ---------- UTILITIES ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const day = 86400000;
+const fmtDate = ts => ts ? new Date(ts).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+const fmtDateTime = ts => ts ? new Date(ts).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+const fmtMoney = n => 'KSh ' + Number(n||0).toLocaleString('en-KE',{minimumFractionDigits:0});
+const escapeHtml = s => String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const uid = p => p + Math.random().toString(36).slice(2,9);
+const now = () => Date.now();
+
+function statusProgress(status){
+  return {'Pending Review':5,'Awaiting Quotation':15,'Awaiting Customer Approval':25,
+    'In Progress':50,'Under Revision':75,'Completed':100,'Cancelled':10}[status] || 5;
+}
+function statusClass(status){
+  return {'Completed':'completed','In Progress':'inprogress','Under Revision':'revision',
+    'Cancelled':'cancelled'}[status] || 'pending';
+}
+function currentUser(){
+  return state?.users?.find(u=>u.id===state.session?.userId) || state?.users?.[0] || null;
+}
+function toast(msg,type='success'){
+  const root = $('#toastRoot');
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type==='error'?'error':type==='success'?'success':'');
+  el.innerHTML = `<i class="fas ${type==='error'?'fa-circle-exclamation':'fa-circle-check'}" style="color:${type==='error'?'#f87171':'#4ade80'};margin-right:8px"></i>${escapeHtml(msg)}`;
+  root.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(30px)';el.style.transition='.3s';setTimeout(()=>el.remove(),320)},3600);
+}
+function openModal(html){
+  const root = $('#modalRoot');
+  root.innerHTML = html;
+  root.classList.remove('hidden');
+}
+function closeModal(){ $('#modalRoot').classList.add('hidden'); $('#modalRoot').innerHTML=''; }
+let _confirmCb = null;
+function confirmDialog(title,msg,cb){
+  _confirmCb = cb;
+  openModal(`<div class="modal-card"><h3><i class="fas fa-triangle-exclamation"></i>${escapeHtml(title)}</h3>
+    <p>${escapeHtml(msg)}</p>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-gold" onclick="confirmYes()">Confirm</button></div></div>`);
+}
+function confirmYes(){ const cb=_confirmCb; _confirmCb=null; closeModal(); if(cb)cb(); }
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ console.warn('Storage error',e); }
+}
+async function hashPassword(pw){
+  if(window.crypto?.subtle){
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw));
+    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  return btoa(unescape(encodeURIComponent(pw)));
+}
+function readFile(file){
+  return new Promise(resolve=>{
+    if(!file) return resolve(null);
+    if(file.size > 3*1024*1024){
+      return resolve({name:file.name,type:file.type,size:file.size,dataUrl:null,tooLarge:true});
+    }
+    const r = new FileReader();
+    r.onload = e => resolve({name:file.name,type:file.type,size:file.size,dataUrl:e.target.result});
+    r.onerror = () => resolve({name:file.name,type:file.type,size:file.size,dataUrl:null,error:true});
+    r.readAsDataURL(file);
+  });
+}
+function svgDataUrl(title,sub,c1='#f5b800',c2='#6b4e00'){
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+    <rect width="600" height="400" fill="#090909"/>
+    <rect x="18" y="18" width="564" height="364" rx="18" fill="url(#g)" opacity=".92"/>
+    <rect x="18" y="18" width="564" height="364" rx="18" fill="none" stroke="#f5b800" stroke-width="3" opacity=".5"/>
+    <text x="300" y="175" font-family="Arial" font-size="34" font-weight="bold" fill="#0a0a0a" text-anchor="middle">${title}</text>
+    <text x="300" y="225" font-family="Arial" font-size="17" fill="#fff" text-anchor="middle">${sub}</text>
+    <text x="300" y="345" font-family="Arial" font-size="13" letter-spacing="2" fill="#f5b800" text-anchor="middle">EBELTECHS GRAPHIX</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+/* ---------- SEED DATA ---------- */
+function buildTimeline(status,base){
+  const map = {'Pending Review':1,'Awaiting Quotation':2,'Awaiting Customer Approval':3,
+    'In Progress':5,'Under Revision':7,'Completed':10,'Cancelled':1};
+  const done = map[status] || 1;
+  return TIMELINE_STEPS.map((step,i)=>({
+    step, done: i<done, date: i<done ? (base || now()) + i*day*0.4 : null
+  }));
+}
+async function seedState(){
+  const pwHash = await hashPassword('password123');
+  const T = now();
+  const user = {
+    id:'u1', name:'Ebeltravour Okello', email:'ebeltravour@gmail.com',
+    phone:'+254 758 992 6356', company:'', avatar:null, passwordHash:pwHash, role:'customer',
+    notifPrefs:{email:true,sms:true,push:true}, billing:{address:'',city:'',country:'Kenya'},
+    twoFactor:false
+  };
+  const mkProject = (id,title,category,status,daysAgo,designer,extra={}) => {
+    const createdAt = T - daysAgo*day;
+    return {
+      id, ref:'EBG-2025-'+id.slice(1).padStart(3,'0'), userId:'u1', title, category,
+      description: extra.description || `Professional ${category.toLowerCase()} service for ${title}.`,
+      specs: extra.specs || 'High-resolution deliverables, editable source files and brand-ready exports.',
+      colors: extra.colors || 'Black & Gold', dimensions: extra.dimensions || 'As per brief',
+      deadline: extra.deadline || T + 10*day, budget: extra.budget || 'KSh 10,000 - 50,000',
+      instructions: extra.instructions || 'Please follow the provided brand guidelines.',
+      status, progress: statusProgress(status), designer: designer || 'Unassigned',
+      createdAt, expectedDelivery: createdAt + 14*day,
+      timeline: buildTimeline(status,createdAt), files: [], revisionRequests: [],
+      quotationId: extra.quotationId || null
+    };
+  };
+  const projects = [
+    mkProject('p1','Music Logo Design','Logo Design','Completed',12,'James K.',{quotationId:'q2'}),
+    mkProject('p2','Church Flyer','Poster and Flyer Design','In Progress',6,'Faith W.',{quotationId:'q3'}),
+    mkProject('p3','T-Shirt Design','T-shirt and Merchandise Design','Completed',20,'James K.',{quotationId:'q4'}),
+    mkProject('p4','Social Media Post','Social Media Graphics','Completed',9,'Faith W.',{quotationId:'q5'}),
+    mkProject('p5','Brand Identity Pack','Brand Identity','Awaiting Customer Approval',4,'Unassigned',{quotationId:'q1'}),
+    mkProject('p6','Lyric Video','Lyric Video Production','In Progress',3,'Brian O.'),
+    mkProject('p7','Motion Graphics Intro','Motion Graphics and Animation','In Progress',2,'Faith W.'),
+    mkProject('p8','Website Landing Page','Website Design','Completed',30,'James K.'),
+    mkProject('p9','Advertising Banner','Advertising Design','Completed',15,'Brian O.'),
+    mkProject('p10','Poster Design','Poster and Flyer Design','Under Revision',7,'Faith W.',{quotationId:'q6'}),
+    mkProject('p11','Business Card','Brand Identity','Awaiting Quotation',1,'Unassigned'),
+    mkProject('p12','Podcast Cover','Other Creative Services','Pending Review',0.5,'Unassigned')
+  ];
+  const mkQ = (id,num,projectId,total,issuedDaysAgo,expiryDaysFromNow,status,desc) => ({
+    id, number:num, projectId, userId:'u1',
+    items:[{desc,qty:1,rate:total,amount:total}],
+    total, issuedDate:T - issuedDaysAgo*day, expiryDate:T + expiryDaysFromNow*day,
+    terms:'50% deposit upon approval, 50% upon final delivery.',
+    status
+  });
+  const quotations = [
+    mkQ('q1','EBG-Q-2025-001','p5',45000,2,12,'pending','Brand Identity Pack – Logo, Colour Palette, Typography & Brand Guidelines'),
+    mkQ('q2','EBG-Q-2025-002','p1',15000,10,-1,'accepted','Music Logo Design – Concept, 3 Revisions & Final Files'),
+    mkQ('q3','EBG-Q-2025-003','p2',25000,5,9,'accepted','Church Flyer Design – Print & Digital Versions'),
+    mkQ('q4','EBG-Q-2025-004','p3',18000,18,-4,'accepted','T-Shirt Design – Front & Back Print Ready'),
+    mkQ('q5','EBG-Q-2025-005','p4',12000,8,-1,'accepted','Social Media Post – 3 Variations'),
+    mkQ('q6','EBG-Q-2025-006','p10',20000,6,8,'accepted','Poster Design – A2 Print & Social Media Exports')
+  ];
+  const mkPay = (id,projectId,amount,status,daysAgo,receiptNo) => ({
+    id, ref:'PAY-'+id.slice(3).toUpperCase(), projectId, userId:'u1', amount,
+    method:'M-Pesa', phone:'+254 758 992 6356', status,
+    createdAt:T - daysAgo*day, verifiedAt: status==='verified' ? T - daysAgo*day + 3600000 : null,
+    receiptNo: receiptNo || null
+  });
+  const payments = [
+    mkPay('pay1','p1',15000,'verified',9,'RCPT-001'),
+    mkPay('pay2','p3',18000,'verified',17,'RCPT-002'),
+    mkPay('pay3','p4',12000,'verified',7,'RCPT-003'),
+    mkPay('pay4','p2',10000,'verified',4,'RCPT-004'),
+    mkPay('pay5','p2',5000,'pending_verification',1,null),
+    mkPay('pay6','p10',20000,'verified',6,'RCPT-005')
+  ];
+  const mkMsg = (id,projectId,sender,text,daysAgo,readByCustomer=true,attachments=[]) => ({
+    id, projectId, userId:'u1', sender, text, attachments,
+    timestamp:T - daysAgo*day, status: sender==='customer'?'delivered':'delivered', readByCustomer
+  });
+  const messages = [
+    mkMsg('m1','p2','admin',"Hi Ebeltravour, your church flyer is in progress. We'll share previews soon.",1,false),
+    mkMsg('m2','p2','customer','Thanks! Please use the blue and gold theme.',0.9,true),
+    mkMsg('m3','p1','admin','Your TRAVX Music logo files are ready for download.',5,true),
+    mkMsg('m4',null,'admin','Welcome to EBELTECHS GRAPHIX! Need help? Message us anytime.',2,false),
+    mkMsg('m5','p10','customer','Please revise the poster to include our church address.',2,true),
+    mkMsg('m6','p5','admin','A quotation is ready for your Brand Identity Pack. Please review it.',0.5,false)
+  ];
+  const mkNotif = (id,type,title,msg,projectId,read,daysAgo) => ({
+    id, userId:'u1', type, title, message:msg, projectId, read, createdAt:T - daysAgo*day
+  });
+  const notifications = [
+    mkNotif('n1','project','Project Submitted','Your request "Podcast Cover" has been received and is pending review.','p12',false,0.4),
+    mkNotif('n2','quotation','Quotation Available','A quotation for "Brand Identity Pack" is ready for your approval.','p5',false,1.5),
+    mkNotif('n3','payment','Payment Reminder','You have an outstanding balance on "Church Flyer".','p2',false,1),
+    mkNotif('n4','status','Project Status Updated','"Church Flyer" is now In Progress.','p2',false,2),
+    mkNotif('n5','message','New Message from Design Team','Faith W. sent you a message about "Church Flyer".','p2',false,1),
+    mkNotif('n6','file','Final Design Available','Final files for "TRAVX Music Logo" are ready for download.','p1',true,5),
+    mkNotif('n7','revision','Revision Update','Your revision request for "Poster Design" has been received.','p10',true,2)
+  ];
+  const mkFile = (id,projectId,name,category,title,sub,daysAgo) => ({
+    id, projectId, userId:'u1', name, category, type:'image/svg+xml', size:42000,
+    dataUrl: svgDataUrl(title,sub), uploadedAt:T - daysAgo*day
+  });
+  const files = [
+    mkFile('f1','p1','TRAVX_Music_Logo_Final.svg','Final Deliverables','TRAVX MUSIC','Final Logo'),
+    mkFile('f2','p1','TRAVX_Music_Logo_Preview.svg','Design Previews','TRAVX MUSIC','Preview v2'),
+    mkFile('f3','p2','Church_Flyer_Draft_v1.svg','Work in Progress','NEWLIFE SDA','Flyer Draft'),
+    mkFile('f4','p2','Church_Reference_Concept.svg','Uploaded References','REFERENCE','Concept Brief'),
+    mkFile('f5','p3','TShirt_Mockup.svg','Approved Designs','EBELTECHS','T-Shirt Mockup'),
+    mkFile('f6','p10','Poster_Revision_v2.svg','Work in Progress','POSTER','Revision v2'),
+    mkFile('f7','p8','Website_Landing_Final.svg','Final Deliverables','LANDING PAGE','Final Design'),
+    mkFile('f8',null,'Brand_Guidelines_Reference.svg','Uploaded References','BRAND GUIDE','Reference Material')
+  ];
+  return {
+    users:[user], session:{userId:'u1',loggedIn:true},
+    projects, quotations, payments, messages, notifications, files,
+    tickets:[], activityLog:[],
+    currentPage:'dashboard', projectFilter:'all', searchQuery:'',
+    currentTrackProjectId:null, currentMessageProject:'general',
+    adminSelectedProjectId:'p2', prefillCategory:null
+  };
+}
+
+/* ---------- SITE BRIDGE: the website's neon login is the only login ---------- */
+const siteUsers = () => { try{ return JSON.parse(localStorage.getItem('ebeltechs_users')) || []; }catch(e){ return []; } };
+let ready = null;
+async function init(){
+  try{ state = JSON.parse(localStorage.getItem(STORAGE_KEY)); }catch(e){ state = null; }
+  if(!state || !state.users){
+    state = await seedState();
+    state.session = null;
+  }
+  $('#modalRoot').addEventListener('click',e=>{ if(e.target.id==='modalRoot') closeModal(); });
+}
+async function open_(){
+  await (ready = ready || init());
+  const email = (localStorage.getItem('ebeltechs_customer_email')||'').toLowerCase();
+  const account = siteUsers().find(u=>(u.email||'').toLowerCase()===email);
+  if(!account){ logoutCustomer(); router('login'); return; }
+  let user = state.users.find(u=>u.email.toLowerCase()===email);
+  if(!user){
+    user = { id:uid('u'), name:account.name, email:account.email, phone:'', company:'', avatar:null,
+      role:'customer', notifPrefs:{email:true,sms:true,push:true},
+      billing:{address:'',city:'',country:'Kenya'}, twoFactor:false };
+    state.users.push(user);
+  }
+  const switched = state.session?.userId !== user.id;
+  if(switched){
+    Object.assign(state,{currentPage:'dashboard',projectFilter:'all',searchQuery:'',currentTrackProjectId:null,
+      currentMessageProject:'general',currentFileCategory:'All',prefillCategory:null});
+  }
+  state.session = {userId:user.id,loggedIn:true};
+  saveState(); renderTopbar(); closeModal();
+  let page = state.currentPage || 'dashboard';
+  if(page==='admin' && !ADMIN_DEMO) page='dashboard';
+  $('#workspace .nav-item.admin').classList.toggle('hidden',!ADMIN_DEMO);
+  navigate(page, state.currentParam);
+}
+function logout(){
+  confirmDialog('Confirm Logout','Are you sure you want to log out?',()=>{
+    state.session = null; saveState(); logoutCustomer();
+  });
+}
+
+/* ---------- NAVIGATION ---------- */
+const PAGES = {
+  dashboard: renderDashboard,
+  'new-project': renderNewProject,
+  projects: renderProjects,
+  track: renderTrack,
+  services: renderServices,
+  quotations: renderQuotations,
+  payments: renderPayments,
+  messages: renderMessages,
+  files: renderFiles,
+  revision: renderRevision,
+  notifications: renderNotifications,
+  profile: renderProfile,
+  support: renderSupport,
+  admin: renderAdmin
+};
+function navigate(page,param){
+  if(!state.session?.userId) return;
+  if(page==='admin' && !ADMIN_DEMO) page='dashboard';
+  state.currentPage = page;
+  state.currentParam = param;
+  let activePage = page;
+  if(page==='track') activePage='projects';
+  $$('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===activePage));
+  const content = $('#content');
+  content.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+  setTimeout(()=>{
+    const fn = PAGES[page];
+    if(fn) fn(param); else renderDashboard();
+    updateBadges();
+    window.scrollTo({top:0});
+    closeSidebar();
+  },120);
+}
+function toggleSidebar(){ $('#sidebar').classList.toggle('open'); }
+function closeSidebar(){ if(window.innerWidth<=1100) $('#sidebar').classList.remove('open'); }
+function filterProjects(status){
+  state.projectFilter = status;
+  navigate('projects');
+}
+function searchProjects(q){
+  state.searchQuery = q.trim();
+  navigate('projects');
+}
+function requestService(category){
+  state.prefillCategory = category;
+  navigate('new-project');
+}
+function upgradePlan(){
+  openModal(`<div class="modal-card"><h3><i class="fas fa-crown"></i>Premium Creative Solutions</h3>
+    <p>Unlock priority design queues, unlimited revisions, dedicated account management and faster turnaround times.</p>
+    <div class="meta-grid">
+      <div class="meta-box"><label>Priority Queue</label><div>Included</div></div>
+      <div class="meta-box"><label>Revisions</label><div>Unlimited</div></div>
+      <div class="meta-box"><label>Account Manager</label><div>Dedicated</div></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">Not Now</button>
+    <button class="btn btn-gold" onclick="closeModal();navigate('support')">Contact Sales</button></div></div>`);
+}
+function updateBadges(){
+  if(!state?.session?.userId) return;
+  const unreadN = state.notifications.filter(n=>n.userId===state.session.userId && !n.read).length;
+  const unreadM = state.messages.filter(m=>m.userId===state.session.userId && m.sender==='admin' && !m.readByCustomer).length;
+  const set = (id,n)=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.textContent = n;
+    el.classList.toggle('hidden',n===0);
+  };
+  set('badge-notifications',unreadN);
+  set('badge-messages',unreadM);
+  const top = document.getElementById('topNotifBadge');
+  if(top){ top.textContent = unreadN; top.style.display = unreadN? 'flex':'none'; }
+}
+function renderTopbar(){
+  const u = currentUser(); if(!u) return;
+  $('#topName').textContent = u.name;
+  const av = $('#topAvatar');
+  if(u.avatar){ av.innerHTML = `<img src="${u.avatar}" alt="avatar">`; }
+  else { av.textContent = u.name.split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase(); }
+}
+
+/* ---------- DASHBOARD ---------- */
+function renderDashboard(){
+  const u = currentUser();
+  const projects = state.projects.filter(p=>p.userId===u.id);
+  const total = projects.length;
+  const completed = projects.filter(p=>p.status==='Completed').length;
+  const inProgress = projects.filter(p=>['In Progress','Under Revision','Awaiting Customer Approval'].includes(p.status)).length;
+  const pendingQuotes = state.quotations.filter(q=>q.userId===u.id && q.status==='pending').length;
+  const outstanding = getOutstandingTotal();
+  const recent = [...projects].sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);
+  const services = SERVICE_CATEGORIES.slice(0,8);
+  const chart = buildActivityChart(projects);
+
+  $('#content').innerHTML = `
+    <section class="hero">
+      <div class="hero-content">
+        <h1>Welcome Back,<span>${escapeHtml(u.name)}!</span></h1>
+        <p>Turn your ideas into stunning visuals with EBELTECHS GRAPHIX. Manage projects, approve quotes and track progress all in one place.</p>
+        <button class="btn btn-gold" onclick="navigate('new-project')">Start a New Project <i class="fas fa-arrow-right"></i></button>
+      </div>
+    </section>
+
+    <div class="dashboard-grid">
+      <div>
+        <div class="stats-grid">
+          <div class="card stat-card" onclick="filterProjects('all')">
+            <div class="stat-icon" style="background:rgba(59,130,246,.12);color:#60a5fa"><i class="fas fa-folder-open"></i></div>
+            <div class="stat-info"><div class="num">${total}</div><div class="label">Total Projects</div></div>
+          </div>
+          <div class="card stat-card" onclick="filterProjects('Completed')">
+            <div class="stat-icon" style="background:rgba(168,85,247,.12);color:#c084fc"><i class="fas fa-circle-check"></i></div>
+            <div class="stat-info"><div class="num">${completed}</div><div class="label">Completed</div></div>
+          </div>
+          <div class="card stat-card" onclick="filterProjects('In Progress')">
+            <div class="stat-icon" style="background:rgba(34,197,94,.12);color:#4ade80"><i class="fas fa-clock"></i></div>
+            <div class="stat-info"><div class="num">${inProgress}</div><div class="label">In Progress</div></div>
+          </div>
+          <div class="card stat-card" onclick="openRatingInfo()">
+            <div class="stat-icon" style="background:rgba(245,184,0,.14);color:var(--gold)"><i class="fas fa-star"></i></div>
+            <div class="stat-info"><div class="num">4.9/5</div><div class="label">Customer Rating</div><div class="trend" style="color:var(--gold)">Excellent</div></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:22px">
+          <div class="card-title"><h3>Recent Projects</h3><a onclick="navigate('projects')">View All <i class="fas fa-arrow-right"></i></a></div>
+          <div class="projects-row">
+            ${recent.map(p=>projectCardHtml(p)).join('')}
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:22px">
+          <div class="card-title"><h3>Project Activity</h3><span style="font-size:10px;color:var(--muted)">Last 6 months</span></div>
+          <div class="activity-chart">
+            ${chart.map(c=>`<div class="chart-bar"><div class="bar" style="height:${c.pct}%"></div><label>${c.label}</label></div>`).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><h3>Our Services</h3><a onclick="navigate('services')">View All <i class="fas fa-arrow-right"></i></a></div>
+          <div class="services-grid">
+            ${services.map(s=>`<div class="service-item" onclick="requestService('${escapeHtml(s)}')">
+              <i class="fas ${SERVICE_ICONS[s]||'fa-star'}"></i><span>${escapeHtml(s.replace(' Design','').replace(' Production',''))}</span>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="card account-card">
+          <div class="avatar">${u.avatar?`<img src="${u.avatar}">`:u.name.split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase()}</div>
+          <h4>${escapeHtml(u.name)} <i class="fas fa-circle-check verified"></i></h4>
+          <div class="email"><i class="fas fa-envelope" style="margin-right:5px"></i>${escapeHtml(u.email)}</div>
+          <div class="phone"><i class="fas fa-phone"></i>${escapeHtml(u.phone)}</div>
+          <div class="country"><i class="fas fa-location-dot" style="margin-right:5px"></i>${escapeHtml(u.billing?.country || 'Kenya')}</div>
+          <button class="btn btn-outline btn-sm" onclick="navigate('profile')"><i class="fas fa-gear"></i> Edit Profile</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><h3>Quick Actions</h3></div>
+          <div class="quick-actions">
+            <div class="quick-action" onclick="navigate('new-project')"><i class="fas fa-pen-ruler"></i> Request a Design</div>
+            <div class="quick-action" onclick="navigate('messages')"><i class="fas fa-paper-plane"></i> Contact Team</div>
+            <div class="quick-action" onclick="navigate('services')"><i class="fas fa-layer-group"></i> Browse Services</div>
+            <div class="quick-action" onclick="openWhatsApp()"><i class="fab fa-whatsapp"></i> WhatsApp Us</div>
+            <div class="quick-action" onclick="navigate('quotations')"><i class="fas fa-file-invoice-dollar"></i> Quotations${pendingQuotes?' <span style="color:var(--gold)">('+pendingQuotes+')</span>':''}</div>
+            <div class="quick-action" onclick="navigate('payments')"><i class="fas fa-credit-card"></i> Payments${outstanding?' <span style="color:var(--red)">('+fmtMoney(outstanding)+')</span>':''}</div>
+          </div>
+        </div>
+
+        <div class="card promo-card">
+          <h4>Ready to work with us?</h4>
+          <p>Let's turn your ideas into reality. Our creative team is ready to bring your vision to life.</p>
+          <button class="btn btn-gold btn-sm" onclick="navigate('support')">Contact Now <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function openRatingInfo(){
+  openModal(`<div class="modal-card"><h3><i class="fas fa-star"></i>Customer Rating</h3>
+    <p>Your 4.9/5 rating is based on completed project feedback and delivery satisfaction across EBELTECHS GRAPHIX services.</p>
+    <div class="modal-actions"><button class="btn btn-gold" onclick="closeModal()">Close</button></div></div>`);
+}
+function buildActivityChart(projects){
+  const months = [];
+  const d = new Date();
+  for(let i=5;i>=0;i--){
+    const dt = new Date(d.getFullYear(), d.getMonth()-i, 1);
+    months.push({label:dt.toLocaleString('en',{month:'short'}), start:dt.getTime(), end:new Date(dt.getFullYear(),dt.getMonth()+1,1).getTime(), count:0});
+  }
+  projects.forEach(p=>{
+    const m = months.find(m=>p.createdAt>=m.start && p.createdAt<m.end);
+    if(m) m.count++;
+  });
+  const max = Math.max(1,...months.map(m=>m.count));
+  return months.map(m=>({label:m.label,pct: Math.max(8, Math.round((m.count/max)*100))}));
+}
+function projectCardHtml(p){
+  const icons = {
+    'Logo Design':'fa-crown','Poster and Flyer Design':'fa-image','T-shirt and Merchandise Design':'fa-shirt',
+    'Social Media Graphics':'fa-hashtag','Brand Identity':'fa-gem','Lyric Video Production':'fa-music',
+    'Motion Graphics and Animation':'fa-wand-magic-sparkles','Website Design':'fa-code',
+    'Advertising Design':'fa-bullhorn','Video Editing':'fa-video','Other Creative Services':'fa-star'
+  };
+  const bg = {
+    'Logo Design':'linear-gradient(135deg,#1b1402,#5a3d00)','Poster and Flyer Design':'linear-gradient(135deg,#071c2e,#0e4a6e)',
+    'T-shirt and Merchandise Design':'linear-gradient(135deg,#2a2205,#7a5c00)',
+    'Social Media Graphics':'linear-gradient(135deg,#1b0a3a,#4b1d9e)','Brand Identity':'linear-gradient(135deg,#1a1a1a,#4a3a00)',
+    'Lyric Video Production':'linear-gradient(135deg,#2a0717,#6e0e3a)',
+    'Motion Graphics and Animation':'linear-gradient(135deg,#071f1a,#0e6e5a)',
+    'Website Design':'linear-gradient(135deg,#07162e,#0e3a6e)',
+    'Advertising Design':'linear-gradient(135deg,#2a0a0a,#6e0e0e)',
+    'Video Editing':'linear-gradient(135deg,#1a073a,#3a0e6e)',
+    'Other Creative Services':'linear-gradient(135deg,#1a1a1a,#4a4a00)'
+  }[p.category] || 'linear-gradient(135deg,#1a1a1a,#3a2e00)';
+  return `<div class="project-card" onclick="navigate('track','${p.id}')">
+    <div class="project-thumb" style="background:${bg}">
+      <i class="fas ${icons[p.category]||'fa-pen-nib'}"></i>
+      <span>${escapeHtml(p.title)}</span>
+    </div>
+    <div class="project-body">
+      <h4>${escapeHtml(p.title)}</h4>
+      <div class="project-meta">
+        <span class="status ${statusClass(p.status)}"><i class="fas fa-circle" style="font-size:5px"></i>${escapeHtml(p.status)}</span>
+        <span>${timeAgo(p.createdAt)}</span>
+      </div>
+    </div>
+  </div>`;
+}
+function timeAgo(ts){
+  const diff = now()-ts;
+  if(diff < day) return 'Today';
+  const d = Math.floor(diff/day);
+  if(d===1) return '1 day ago';
+  if(d<7) return d+' days ago';
+  if(d<30) return Math.floor(d/7)+' week'+(d>=14?'s':'')+' ago';
+  return fmtDate(ts);
+}
+
+/* ---------- NEW PROJECT ---------- */
+function renderNewProject(){
+  const u = currentUser();
+  const cats = SERVICE_CATEGORIES;
+  $('#content').innerHTML = `
+    <div class="card">
+      <div class="card-title"><h3>Request a New Design Project</h3>
+        <a onclick="navigate('projects')"><i class="fas fa-arrow-left"></i> Back to Projects</a></div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:18px">Complete the brief below. Our team will review it and prepare a quotation.</p>
+      <form id="newProjectForm" onsubmit="submitNewProject(event)">
+        <div class="form-grid">
+          <div class="form-group"><label>Project Title <span class="req">*</span></label>
+            <input class="form-control" id="np-title" placeholder="e.g. Company Logo Redesign" required></div>
+          <div class="form-group"><label>Service Category <span class="req">*</span></label>
+            <select class="form-control" id="np-category" required>
+              <option value="">Select a service...</option>
+              ${cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+            </select></div>
+          <div class="form-group full"><label>Project Description <span class="req">*</span></label>
+            <textarea class="form-control" id="np-desc" placeholder="Describe your project, goals and target audience..." required></textarea></div>
+          <div class="form-group"><label>Design Specifications</label>
+            <textarea class="form-control" id="np-specs" placeholder="Style preferences, layout, typography, etc."></textarea></div>
+          <div class="form-group"><label>Preferred Colour Scheme</label>
+            <input class="form-control" id="np-colors" placeholder="e.g. Black & Gold, Blue & White"></div>
+          <div class="form-group"><label>Required Dimensions / Format</label>
+            <input class="form-control" id="np-dimensions" placeholder="e.g. 1080x1080px, A4 print, MP4"></div>
+          <div class="form-group"><label>Project Deadline</label>
+            <input class="form-control" id="np-deadline" type="date"></div>
+          <div class="form-group"><label>Budget Range</label>
+            <select class="form-control" id="np-budget">
+              <option>KSh 5,000 - 15,000</option>
+              <option selected>KSh 15,000 - 50,000</option>
+              <option>KSh 50,000 - 150,000</option>
+              <option>KSh 150,000+</option>
+            </select></div>
+          <div class="form-group full"><label>Additional Instructions</label>
+            <textarea class="form-control" id="np-instructions" placeholder="Anything else our designers should know?"></textarea></div>
+          <div class="form-group full"><label>Reference Images & Documents</label>
+            <div class="file-drop">
+              <i class="fas fa-cloud-arrow-up" style="font-size:24px;color:var(--gold);margin-bottom:6px;display:block"></i>
+              Upload reference images, logos or documents (optional)
+              <input type="file" id="np-files" multiple accept="image/*,.pdf,.doc,.docx,.zip">
+            </div>
+          </div>
+        </div>
+        <div class="action-row">
+          <button type="submit" class="btn btn-gold"><i class="fas fa-paper-plane"></i> Submit Project</button>
+          <button type="button" class="btn btn-outline" onclick="navigate('dashboard')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  `;
+  if(state.prefillCategory){
+    const sel = $('#np-category');
+    if(sel) sel.value = state.prefillCategory;
+    state.prefillCategory = null;
+  }
+}
+async function submitNewProject(e){
+  e.preventDefault();
+  const u = currentUser();
+  const title = $('#np-title').value.trim();
+  const category = $('#np-category').value;
+  const desc = $('#np-desc').value.trim();
+  if(!title || !category || !desc){ toast('Please fill in all required fields.','error'); return; }
+  const count = state.projects.filter(p=>p.userId===u.id).length + 1;
+  const year = new Date().getFullYear();
+  const id = uid('p');
+  const project = {
+    id, ref:`EBG-${year}-${String(count).padStart(3,'0')}`, userId:u.id, title, category,
+    description: desc, specs: $('#np-specs').value.trim(), colors: $('#np-colors').value.trim(),
+    dimensions: $('#np-dimensions').value.trim(),
+    deadline: $('#np-deadline').value ? new Date($('#np-deadline').value).getTime() : now()+10*day,
+    budget: $('#np-budget').value, instructions: $('#np-instructions').value.trim(),
+    status:'Pending Review', progress:5, designer:'Unassigned', createdAt:now(),
+    expectedDelivery: now()+14*day, timeline: buildTimeline('Pending Review', now()),
+    files: [], revisionRequests: [], quotationId:null
+  };
+  const fileInput = $('#np-files');
+  if(fileInput.files?.length){
+    for(const f of fileInput.files){
+      const data = await readFile(f);
+      if(data){
+        state.files.push({
+          id:uid('f'), projectId:id, userId:u.id, name:data.name, category:'Uploaded References',
+          type:data.type, size:data.size, dataUrl:data.dataUrl, uploadedAt:now()
+        });
+      }
+    }
+  }
+  state.projects.push(project);
+  addNotification(u.id,'project','Project Submitted',`Your project "${title}" has been received and is pending review.`,id);
+  addActivity('Project submitted: '+title);
+  saveState();
+  toast('Project saved. Reference: '+project.ref);
+  emailProject(project, u, [...(fileInput.files||[])].map(f=>f.name));
+  navigate('track',id);
+}
+
+async function emailProject(p,u,fileNames){
+  try{
+    const res = await fetch('https://formsubmit.co/ajax/ebeltravour@gmail.com',{
+      method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({
+        _subject:`New project ${p.ref}: ${p.title}`, _template:'table',
+        name:u.name, email:u.email, phone:u.phone||'Not provided',
+        reference:p.ref, title:p.title, service:p.category, description:p.description,
+        specifications:p.specs||'-', colours:p.colors||'-', dimensions:p.dimensions||'-',
+        deadline:fmtDate(p.deadline), budget:p.budget, instructions:p.instructions||'-',
+        files: fileNames.length ? fileNames.join(', ')+' (not attached: ask the client to send them)' : 'None'
+      })
+    });
+    const data = await res.json();
+    if(!res.ok || String(data.success)!=='true') throw new Error(data.message||'Send failed');
+    toast('Your project has been emailed to our team.');
+  }catch(e){
+    console.warn('Project email failed',e);
+    toast('Saved here, but the email to our team failed. Please contact us on WhatsApp with reference '+p.ref+'.','error');
+  }
+}
+
+/* ---------- MY PROJECTS ---------- */
+function renderProjects(){
+  const u = currentUser();
+  const all = state.projects.filter(p=>p.userId===u.id);
+  const filter = state.projectFilter || 'all';
+  const search = (state.searchQuery||'').toLowerCase();
+  const counts = {
+    all: all.length,
+    'Pending Review': all.filter(p=>p.status==='Pending Review').length,
+    'Awaiting Quotation': all.filter(p=>p.status==='Awaiting Quotation').length,
+    'Awaiting Customer Approval': all.filter(p=>p.status==='Awaiting Customer Approval').length,
+    'In Progress': all.filter(p=>p.status==='In Progress').length,
+    'Under Revision': all.filter(p=>p.status==='Under Revision').length,
+    'Completed': all.filter(p=>p.status==='Completed').length,
+    'Cancelled': all.filter(p=>p.status==='Cancelled').length
+  };
+  let list = filter==='all' ? all : all.filter(p=>p.status===filter);
+  if(search) list = list.filter(p=>[p.title,p.ref,p.category].join(' ').toLowerCase().includes(search));
+  const tabs = [
+    ['all','All Projects',counts.all],['Pending Review','Pending Review',counts['Pending Review']],
+    ['Awaiting Quotation','Awaiting Quotation',counts['Awaiting Quotation']],
+    ['Awaiting Customer Approval','Awaiting Customer Approval',counts['Awaiting Customer Approval']],
+    ['In Progress','In Progress',counts['In Progress']],['Under Revision','Under Revision',counts['Under Revision']],
+    ['Completed','Completed',counts['Completed']],['Cancelled','Cancelled',counts['Cancelled']]
+  ];
+  $('#content').innerHTML = `
+    <div class="card">
+      <div class="card-title"><h3>My Projects</h3>
+        <button class="btn btn-gold btn-sm" onclick="navigate('new-project')"><i class="fas fa-plus"></i> New Project</button></div>
+      <div class="filter-tabs">
+        ${tabs.map(([val,label,n])=>`<button class="filter-tab ${filter===val?'active':''}" onclick="filterProjects('${val}')">${label} (${n})</button>`).join('')}
+      </div>
+      ${search?`<div style="font-size:11px;color:var(--muted);margin-bottom:12px">Search results for "<b style="color:var(--gold)">${escapeHtml(state.searchQuery)}</b>" · <a onclick="state.searchQuery='';renderProjects()" style="color:var(--gold)">Clear</a></div>`:''}
+      ${list.length?`<div class="projects-grid">${list.map(p=>projectCardFullHtml(p)).join('')}</div>`:
+        `<div class="empty-state"><i class="fas fa-folder-open"></i><h4>No projects found</h4><p>Try a different filter or submit a new project request.</p></div>`}
+    </div>
+  `;
+}
+function projectCardFullHtml(p){
+  const icons = {
+    'Logo Design':'fa-crown','Poster and Flyer Design':'fa-image','T-shirt and Merchandise Design':'fa-shirt',
+    'Social Media Graphics':'fa-hashtag','Brand Identity':'fa-gem','Lyric Video Production':'fa-music',
+    'Motion Graphics and Animation':'fa-wand-magic-sparkles','Website Design':'fa-code',
+    'Advertising Design':'fa-bullhorn','Video Editing':'fa-video','Other Creative Services':'fa-star'
+  };
+  const bg = {
+    'Logo Design':'linear-gradient(135deg,#1b1402,#5a3d00)','Poster and Flyer Design':'linear-gradient(135deg,#071c2e,#0e4a6e)',
+    'T-shirt and Merchandise Design':'linear-gradient(135deg,#2a2205,#7a5c00)',
+    'Social Media Graphics':'linear-gradient(135deg,#1b0a3a,#4b1d9e)','Brand Identity':'linear-gradient(135deg,#1a1a1a,#4a3a00)',
+    'Lyric Video Production':'linear-gradient(135deg,#2a0717,#6e0e3a)',
+    'Motion Graphics and Animation':'linear-gradient(135deg,#071f1a,#0e6e5a)',
+    'Website Design':'linear-gradient(135deg,#07162e,#0e3a6e)',
+    'Advertising Design':'linear-gradient(135deg,#2a0a0a,#6e0e0e)',
+    'Video Editing':'linear-gradient(135deg,#1a073a,#3a0e6e)',
+    'Other Creative Services':'linear-gradient(135deg,#1a1a1a,#4a4a00)'
+  }[p.category] || 'linear-gradient(135deg,#1a1a1a,#3a2e00)';
+  return `<div class="project-card" style="cursor:default">
+    <div class="project-thumb" style="background:${bg}">
+      <i class="fas ${icons[p.category]||'fa-pen-nib'}"></i><span>${escapeHtml(p.title)}</span>
+    </div>
+    <div class="project-body">
+      <h4>${escapeHtml(p.title)}</h4>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:6px">${escapeHtml(p.ref)} · ${escapeHtml(p.category)}</div>
+      <div class="project-meta" style="margin-bottom:8px">
+        <span class="status ${statusClass(p.status)}"><i class="fas fa-circle" style="font-size:5px"></i>${escapeHtml(p.status)}</span>
+        <span>${fmtDate(p.createdAt)}</span>
+      </div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.6;margin-bottom:10px">
+        <div><i class="fas fa-user-pen" style="width:14px;color:var(--gold)"></i> ${escapeHtml(p.designer||'Unassigned')}</div>
+        <div><i class="fas fa-truck-fast" style="width:14px;color:var(--gold)"></i> Due ${fmtDate(p.expectedDelivery)}</div>
+      </div>
+      <button class="btn btn-gold btn-sm btn-block" onclick="navigate('track','${p.id}')">View Details <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>`;
+}
+
+/* ---------- TRACK PROJECT ---------- */
+function ensureTimeline(p){
+  if(!p.timeline || p.timeline.length < TIMELINE_STEPS.length){
+    p.timeline = buildTimeline(p.status, p.createdAt);
+  }
+}
+function renderTrack(projectId){
+  const u = currentUser();
+  let p = projectId ? state.projects.find(x=>x.id===projectId && x.userId===u.id) : null;
+  if(!p){
+    p = state.projects.filter(x=>x.userId===u.id).sort((a,b)=>b.createdAt-a.createdAt)[0];
+  }
+  if(!p){
+    $('#content').innerHTML = `<div class="empty-state"><i class="fas fa-diagram-project"></i><h4>No projects yet</h4><p>Submit a project to start tracking.</p><button class="btn btn-gold" onclick="navigate('new-project')">Request Design</button></div>`;
+    return;
+  }
+  state.currentTrackProjectId = p.id;
+  ensureTimeline(p);
+  saveState();
+  const steps = p.timeline;
+  $('#content').innerHTML = `
+    <div class="track-header">
+      <div>
+        <button class="btn btn-outline btn-sm" onclick="navigate('projects')"><i class="fas fa-arrow-left"></i> Back to Projects</button>
+        <h2 style="margin-top:12px;font-size:20px">${escapeHtml(p.title)}</h2>
+        <div style="font-size:11px;color:var(--gold);font-weight:700;margin-top:4px">${escapeHtml(p.ref)} · ${escapeHtml(p.category)}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" onclick="navigate('revision','${p.id}')"><i class="fas fa-rotate"></i> Request Revision</button>
+        <button class="btn btn-ghost btn-sm" onclick="navigate('files')"><i class="fas fa-folder-open"></i> View Files</button>
+        <button class="btn btn-gold btn-sm" onclick="navigate('messages','${p.id}')"><i class="fas fa-comment-dots"></i> Message Team</button>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div>
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-title"><h3>Progress Overview</h3>
+            <span class="status ${statusClass(p.status)}">${escapeHtml(p.status)}</span></div>
+          <div class="progress-wrap">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)">
+              <span>Overall Progress</span><span style="color:var(--gold);font-weight:800">${p.progress}%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${p.progress}%"></div></div>
+          </div>
+          <div class="meta-grid">
+            <div class="meta-box"><label>Assigned Designer</label><div>${escapeHtml(p.designer||'Unassigned')}</div></div>
+            <div class="meta-box"><label>Submitted</label><div>${fmtDate(p.createdAt)}</div></div>
+            <div class="meta-box"><label>Expected Delivery</label><div>${fmtDate(p.expectedDelivery)}</div></div>
+            <div class="meta-box"><label>Budget</label><div>${escapeHtml(p.budget)}</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><h3>Project Timeline</h3></div>
+          <div class="timeline">
+            ${steps.map(s=>`<div class="timeline-step ${s.done?'done':''}">
+              <div class="step-title">${escapeHtml(s.step)}</div>
+              <div class="step-date">${s.done?fmtDateTime(s.date):'Pending'}</div>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="card">
+          <div class="card-title"><h3>Project Brief</h3></div>
+          <div style="font-size:11.5px;color:#ccc;line-height:1.7">
+            <p style="margin-bottom:10px">${escapeHtml(p.description)}</p>
+            <div><b style="color:var(--gold)">Specs:</b> ${escapeHtml(p.specs||'—')}</div>
+            <div><b style="color:var(--gold)">Colours:</b> ${escapeHtml(p.colors||'—')}</div>
+            <div><b style="color:var(--gold)">Dimensions:</b> ${escapeHtml(p.dimensions||'—')}</div>
+            <div><b style="color:var(--gold)">Instructions:</b> ${escapeHtml(p.instructions||'—')}</div>
+          </div>
+        </div>
+        ${p.revisionRequests?.length?`<div class="card">
+          <div class="card-title"><h3>Revision Requests</h3></div>
+          ${p.revisionRequests.map(r=>`<div style="font-size:11px;border-bottom:1px solid #222;padding:8px 0">
+            <div style="color:var(--gold);font-weight:700">${fmtDate(r.createdAt)}</div>
+            <div style="color:#ccc;margin-top:3px">${escapeHtml(r.description)}</div>
+          </div>`).join('')}
+        </div>`:''}
+        <div class="card">
+          <div class="card-title"><h3>Quick Actions</h3></div>
+          <div class="quick-actions">
+            <div class="quick-action" onclick="navigate('quotations')"><i class="fas fa-file-invoice-dollar"></i> View Quotation</div>
+            <div class="quick-action" onclick="navigate('payments')"><i class="fas fa-credit-card"></i> Make Payment</div>
+            <div class="quick-action" onclick="navigate('files')"><i class="fas fa-download"></i> Download Files</div>
+            <div class="quick-action" onclick="navigate('messages','${p.id}')"><i class="fas fa-comments"></i> Chat with Team</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- SERVICES ---------- */
+function renderServices(){
+  $('#content').innerHTML = `
+    <div class="card">
+      <div class="card-title"><h3>Explore Our Creative Services</h3>
+        <button class="btn btn-gold btn-sm" onclick="navigate('new-project')"><i class="fas fa-plus"></i> Request Design</button></div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:18px">Choose a service below to start a new project with our team.</p>
+      <div class="services-grid" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr))">
+        ${SERVICE_CATEGORIES.map(s=>`<div class="service-item" style="padding:22px 12px" onclick="requestService('${escapeHtml(s)}')">
+          <i class="fas ${SERVICE_ICONS[s]||'fa-star'}" style="font-size:26px"></i>
+          <span style="font-size:11.5px;margin-top:8px">${escapeHtml(s)}</span>
+          <span style="display:block;margin-top:8px;color:var(--gold);font-size:10px;font-weight:700">Request <i class="fas fa-arrow-right"></i></span>
+        </div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- QUOTATIONS ---------- */
+function renderQuotations(){
+  const u = currentUser();
+  const quotes = state.quotations.filter(q=>q.userId===u.id).sort((a,b)=>b.issuedDate-a.issuedDate);
+  $('#content').innerHTML = `
+    <div class="card">
+      <div class="card-title"><h3>Quotations</h3>
+        <button class="btn btn-ghost btn-sm" onclick="navigate('payments')"><i class="fas fa-credit-card"></i> Go to Payments</button></div>
+      ${quotes.length?quotes.map(q=>{
+        const p = state.projects.find(x=>x.id===q.projectId);
+        const badge = q.status==='pending'?'pending':q.status==='accepted'?'completed':q.status==='declined'?'cancelled':'pending';
+        return `<div class="card quotation-card">
+          <div class="quotation-head">
+            <div><h4>${escapeHtml(p?.title || 'Project')}</h4>
+              <div class="qnum">${escapeHtml(q.number)} · Issued ${fmtDate(q.issuedDate)} · Expires ${fmtDate(q.expiryDate)}</div></div>
+            <span class="status ${badge}">${escapeHtml(q.status.toUpperCase())}</span>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+            <tbody>
+              ${q.items.map(i=>`<tr><td>${escapeHtml(i.desc)}</td><td>${i.qty}</td><td>${fmtMoney(i.rate)}</td><td>${fmtMoney(i.amount)}</td></tr>`).join('')}
+              <tr class="total-row"><td colspan="3" style="text-align:right">Total</td><td>${fmtMoney(q.total)}</td></tr>
+            </tbody>
+          </table></div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:8px"><b style="color:var(--gold)">Payment Terms:</b> ${escapeHtml(q.terms)}</div>
+          <div class="action-row">
+            <button class="btn btn-ghost btn-sm" onclick="viewQuotation('${q.id}')"><i class="fas fa-eye"></i> View Quotation</button>
+            <button class="btn btn-ghost btn-sm" onclick="downloadQuotationPDF('${q.id}')"><i class="fas fa-file-pdf"></i> Download PDF</button>
+            ${q.status==='pending'?`
+              <button class="btn btn-gold btn-sm" onclick="acceptQuotation('${q.id}')"><i class="fas fa-check"></i> Accept Quotation</button>
+              <button class="btn btn-outline btn-sm" onclick="requestClarification('${q.id}')"><i class="fas fa-comment-dots"></i> Request Clarification</button>
+              <button class="btn btn-danger btn-sm" onclick="declineQuotation('${q.id}')"><i class="fas fa-xmark"></i> Decline</button>
+            `:''}
+          </div>
+        </div>`;
+      }).join(''):`<div class="empty-state"><i class="fas fa-file-invoice-dollar"></i><h4>No quotations yet</h4><p>Quotations from our team will appear here once prepared.</p></div>`}
+    </div>
+  `;
+}
+function viewQuotation(qid){
+  const q = state.quotations.find(x=>x.id===qid); if(!q) return;
+  const p = state.projects.find(x=>x.id===q.projectId);
+  openModal(`<div class="modal-card wide">
+    <h3><i class="fas fa-file-invoice-dollar"></i>Quotation ${escapeHtml(q.number)}</h3>
+    <p><b style="color:#fff">Project:</b> ${escapeHtml(p?.title||'—')} · <b style="color:#fff">Issued:</b> ${fmtDate(q.issuedDate)} · <b style="color:#fff">Expires:</b> ${fmtDate(q.expiryDate)}</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+      <tbody>${q.items.map(i=>`<tr><td>${escapeHtml(i.desc)}</td><td>${i.qty}</td><td>${fmtMoney(i.rate)}</td><td>${fmtMoney(i.amount)}</td></tr>`).join('')}
+      <tr class="total-row"><td colspan="3" style="text-align:right">Total</td><td>${fmtMoney(q.total)}</td></tr></tbody>
+    </table></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:12px"><b style="color:var(--gold)">Terms:</b> ${escapeHtml(q.terms)}</div>
+    <div class="modal-actions"><button class="btn btn-gold" onclick="closeModal()">Close</button></div>
+  </div>`);
+}
+function downloadQuotationPDF(qid){
+  const q = state.quotations.find(x=>x.id===qid); if(!q) return;
+  if(!window.jspdf?.jsPDF){ toast('PDF library not loaded.','error'); return; }
+  const p = state.projects.find(x=>x.id===q.projectId);
+  const u = currentUser();
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFillColor(8,8,8); doc.rect(0,0,210,42,'F');
+  doc.setTextColor(245,184,0); doc.setFont('helvetica','bold'); doc.setFontSize(22); doc.text('EBELTECHS GRAPHIX',20,20);
+  doc.setFontSize(9); doc.setTextColor(255,255,255); doc.text('WHERE INNOVATION MEETS DESIGN.',20,28);
+  doc.setFillColor(245,184,0); doc.rect(0,42,210,2.5,'F');
+  doc.setTextColor(0,0,0); doc.setFontSize(16); doc.text('QUOTATION',20,62);
+  doc.setFontSize(10); doc.text(`Quotation No: ${q.number}`,20,72);
+  doc.text(`Date Issued: ${fmtDate(q.issuedDate)}`,20,79);
+  doc.text(`Expiry Date: ${fmtDate(q.expiryDate)}`,20,86);
+  doc.text(`Customer: ${u.name}`,20,93);
+  doc.text(`Email: ${u.email}`,20,100);
+  doc.text(`Project: ${p?.title||''}`,20,107);
+  let y = 122;
+  doc.setFillColor(20,20,20); doc.setTextColor(255,255,255); doc.rect(20,y-6,170,8,'F');
+  doc.text('Description',22,y); doc.text('Qty',120,y); doc.text('Rate',142,y); doc.text('Amount',166,y);
+  y += 10; doc.setTextColor(0,0,0);
+  q.items.forEach(item=>{
+    doc.text(doc.splitTextToSize(item.desc,92),22,y);
+    doc.text(String(item.qty),120,y);
+    doc.text(fmtMoney(item.rate),142,y);
+    doc.text(fmtMoney(item.amount),166,y);
+    y += 9;
+  });
+  y += 4; doc.setDrawColor(200); doc.line(20,y,190,y); y += 8;
+  doc.setFont('helvetica','bold'); doc.text('TOTAL: '+fmtMoney(q.total),140,y);
+  y += 14; doc.setFont('helvetica','normal'); doc.setFontSize(9);
+  doc.text('Payment Terms: '+q.terms,20,y);
+  doc.text('Thank you for choosing EBELTECHS GRAPHIX.',20,y+10);
+  doc.save(`EBG-Quotation-${q.number}.pdf`);
+  toast('Quotation PDF downloaded.');
+}
+function acceptQuotation(qid){
+  confirmDialog('Accept Quotation','By accepting this quotation you authorise EBELTECHS GRAPHIX to proceed with the project. Continue?',()=>{
+    const q = state.quotations.find(x=>x.id===qid); if(!q) return;
+    const p = state.projects.find(x=>x.id===q.projectId);
+    q.status = 'accepted';
+    if(p){
+      p.status = 'In Progress'; p.progress = 40; ensureTimeline(p);
+      const done = 5;
+      p.timeline = TIMELINE_STEPS.map((s,i)=>({step:s,done:i<done,date:i<done?(p.timeline[i]?.date||now()):null}));
+      addNotification(p.userId,'status','Quotation Accepted',`You accepted quotation ${q.number}. Project "${p.title}" is now In Progress.`,p.id);
+    }
+    addActivity('Quotation accepted: '+q.number);
+    saveState(); updateBadges(); renderQuotations();
+    toast('Quotation accepted. The design team has been notified.');
+  });
+}
+function declineQuotation(qid){
+  confirmDialog('Decline Quotation','Are you sure you want to decline this quotation?',()=>{
+    const q = state.quotations.find(x=>x.id===qid); if(!q) return;
+    q.status = 'declined';
+    const p = state.projects.find(x=>x.id===q.projectId);
+    if(p){ p.status='Cancelled'; p.progress=0; ensureTimeline(p); }
+    addNotification(q.userId,'status','Quotation Declined',`You declined quotation ${q.number}.`,q.projectId);
+    saveState(); updateBadges(); renderQuotations();
+    toast('Quotation declined.');
+  });
+}
+function requestClarification(qid){
+  const q = state.quotations.find(x=>x.id===qid); if(!q) return;
+  openModal(`<div class="modal-card">
+    <h3><i class="fas fa-comment-dots"></i>Request Clarification</h3>
+    <p>Send a question about quotation <b style="color:var(--gold)">${escapeHtml(q.number)}</b> to the design team.</p>
+    <textarea class="form-control" id="clarifyText" placeholder="Type your question..."></textarea>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-gold" onclick="sendClarification('${q.id}')"><i class="fas fa-paper-plane"></i> Send Request</button></div>
+  </div>`);
+}
+function sendClarification(qid){
+  const q = state.quotations.find(x=>x.id===qid); if(!q) return;
+  const text = $('#clarifyText').value.trim();
+  if(!text){ toast('Please enter your question.','error'); return; }
+  addMessage(q.userId,q.projectId,'customer',text);
+  closeModal(); saveState(); updateBadges();
+  toast('Clarification request sent to the design team.');
+}
+
+/* ---------- PAYMENTS ---------- */
+function getVerifiedPaid(projectId){
+  return state.payments.filter(p=>p.projectId===projectId && p.status==='verified').reduce((s,p)=>s+p.amount,0);
+}
+function projectBalance(projectId){
+  const q = state.quotations.find(q=>q.projectId===projectId && q.status==='accepted');
+  if(!q) return 0;
+  return Math.max(0, q.total - getVerifiedPaid(projectId));
+}
+function getOutstandingTotal(){
+  const u = currentUser();
+  const accepted = state.quotations.filter(q=>q.userId===u.id && q.status==='accepted');
+  return accepted.reduce((s,q)=>s+projectBalance(q.projectId),0);
+}
+function renderPayments(){
+  const u = currentUser();
+  const quotes = state.quotations.filter(q=>q.userId===u.id && q.status!=='declined');
+  const totalQuoted = quotes.reduce((s,q)=>s+q.total,0);
+  const verified = state.payments.filter(p=>p.userId===u.id && p.status==='verified');
+  const totalPaid = verified.reduce((s,p)=>s+p.amount,0);
+  const outstanding = Math.max(0, totalQuoted - totalPaid);
+  const history = state.payments.filter(p=>p.userId===u.id).sort((a,b)=>b.createdAt-a.createdAt);
+  $('#content').innerHTML = `
+    <div class="card">
+      <div class="card-title"><h3>Payments</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" onclick="downloadInvoiceModal()"><i class="fas fa-file-invoice"></i> Download Invoice</button>
+          <button class="btn btn-gold btn-sm" onclick="openPaymentModal()"><i class="fas fa-credit-card"></i> Make Payment</button>
+        </div></div>
+      <div class="payment-stats">
+        <div class="card pay-stat"><div class="val">${fmtMoney(totalQuoted)}</div><div class="lbl">Total Amount Quoted</div></div>
+        <div class="card pay-stat"><div class="val" style="color:#4ade80">${fmtMoney(totalPaid)}</div><div class="lbl">Amount Paid (Verified)</div></div>
+        <div class="card pay-stat"><div class="val" style="color:${outstanding?'#f87171':'#4ade80'}">${fmtMoney(outstanding)}</div><div class="lbl">Outstanding Balance</div></div>
+      </div>
+      <div class="card-title" style="margin-top:6px"><h3>Payment History</h3></div>
+      ${history.length?`<div class="table-wrap"><table>
+        <thead><tr><th>Reference</th><th>Project</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th><th>Receipt</th></tr></thead>
+        <tbody>${history.map(p=>{
+          const proj = state.projects.find(x=>x.id===p.projectId);
+          const cls = p.status==='verified'?'verified':p.status==='failed'?'failed':'pending';
+          return `<tr>
+            <td style="color:var(--gold);font-weight:700">${escapeHtml(p.ref)}</td>
+            <td>${escapeHtml(proj?.title||'—')}</td>
+            <td>${fmtMoney(p.amount)}</td>
+            <td>${escapeHtml(p.method)}</td>
+            <td>${fmtDate(p.createdAt)}</td>
+            <td><span class="badge-pay ${cls}">${escapeHtml(p.status.replace('_',' ').toUpperCase())}</span></td>
+            <td>${p.status==='verified'?`<button class="btn btn-ghost btn-sm" onclick="downloadReceiptPDF('${p.id}')"><i class="fas fa-receipt"></i> Receipt</button>`:'—'}</td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div>`:`<div class="empty-state"><i class="fas fa-credit-card"></i><h4>No payments yet</h4><p>Your verified payments will appear here.</p></div>`}
+      <div style="font-size:10.5px;color:var(--muted);margin-top:16px;padding:12px;border:1px dashed #333;border-radius:10px">
+        <i class="fas fa-shield-halved" style="color:var(--gold);margin-right:6px"></i>
+        Payments are only marked successful after administrator verification. Automatic M-Pesa prompts are not yet available.
+      </div>
+    </div>
+  `;
+}
+function openPaymentModal(){
+  const u = currentUser();
+  const accepted = state.quotations.filter(q=>q.userId===u.id && q.status==='accepted');
+  const options = accepted.map(q=>{
+    const bal = projectBalance(q.projectId);
+    const p = state.projects.find(x=>x.id===q.projectId);
+    return {q,p,bal};
+  }).filter(x=>x.bal>0);
+  if(!options.length){ toast('No outstanding balances available for payment.','error'); return; }
+  openModal(`<div class="modal-card">
+    <h3><i class="fas fa-mobile-screen-button"></i>Make Payment</h3>
+    <p>Choose a project and pay via M-Pesa. Your payment will be recorded as pending until verified by our admin team.</p>
+    <div class="form-group"><label>Project / Invoice</label>
+      <select class="form-control" id="payProject" onchange="updatePayAmount()">
+        ${options.map(o=>`<option value="${o.q.projectId}" data-bal="${o.bal}">${escapeHtml(o.p?.title||'Project')} – Balance ${fmtMoney(o.bal)}</option>`).join('')}
+      </select></div>
+    <div class="form-group"><label>Amount (KSh)</label>
+      <input class="form-control" id="payAmount" type="number" min="1" value="${options[0].bal}"></div>
+    <div class="form-group"><label>Payment Method</label>
+      <select class="form-control" id="payMethod">
+        <option value="M-Pesa">M-Pesa (Kenya)</option>
+        <option value="Card/Bank">Card / Bank Transfer (Admin Approved)</option>
+      </select></div>
+    <div class="form-group"><label>M-Pesa Phone Number</label>
+      <input class="form-control" id="payPhone" value="${escapeHtml(u.phone)}" placeholder="+254 7XX XXX XXX"></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-gold" onclick="submitPayment()"><i class="fas fa-paper-plane"></i> Record Payment</button></div>
+  </div>`);
+}
+function updatePayAmount(){
+  const sel = $('#payProject');
+  const opt = sel.options[sel.selectedIndex];
+  if(opt) $('#payAmount').value = opt.dataset.bal;
+}
+function submitPayment(){
+  const u = currentUser();
+  const projectId = $('#payProject').value;
+  const amount = Number($('#payAmount').value);
+  const method = $('#payMethod').value;
+  const phone = $('#payPhone').value.trim();
+  const bal = projectBalance(projectId);
+  if(!amount || amount<=0){ toast('Enter a valid amount.','error'); return; }
+  if(amount > bal){ toast('Amount exceeds outstanding balance of '+fmtMoney(bal)+'.','error'); return; }
+  if(method==='M-Pesa' && !phone){ toast('Enter your M-Pesa phone number.','error'); return; }
+  const payment = {
+    id:uid('pay'), ref:'PAY-'+Date.now().toString().slice(-6), projectId, userId:u.id,
+    amount, method, phone, status:'pending_verification', createdAt:now(), verifiedAt:null, receiptNo:null
+  };
+  state.payments.push(payment);
+  addNotification(u.id,'payment','Payment Initiated',`Your ${method} payment of ${fmtMoney(amount)} is pending verification.`,projectId);
+  addActivity('Payment initiated: '+fmtMoney(amount));
+  saveState(); updateBadges(); closeModal();
+  toast('Payment recorded as pending. No M-Pesa prompt is sent yet, so please contact us to complete it.');
+  if(state.currentPage==='payments') renderPayments();
+}
+function downloadInvoiceModal(){
+  const u = currentUser();
+  const projects = state.projects.filter(p=>p.userId===u.id && state.quotations.some(q=>q.projectId===p.id && q.status==='accepted'));
+  if(!projects.length){ toast('No accepted quotations available to invoice.','error'); return; }
+  openModal(`<div class="modal-card">
+    <h3><i class="fas fa-file-invoice"></i>Download Invoice</h3>
+    <p>Select a project. Invoices are generated only from accepted quotations and verified payments.</p>
+    <div class="form-group"><label>Project</label>
+      <select class="form-control" id="invoiceProject">
+        ${projects.map(p=>`<option value="${p.id}">${escapeHtml(p.title)} (${escapeHtml(p.ref)})</option>`).join('')}
+      </select></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-gold" onclick="generateInvoicePDF($('#invoiceProject').value)"><i class="fas fa-download"></i> Generate Invoice PDF</button></div>
+  </div>`);
+}
+function generateInvoicePDF(projectId){
+  const u = currentUser();
+  const p = state.projects.find(x=>x.id===projectId && x.userId===u.id);
+  const q = state.quotations.find(x=>x.projectId===projectId && x.status==='accepted');
+  const verified = state.payments.filter(x=>x.projectId===projectId && x.status==='verified');
+  if(!p || !q){ toast('No accepted quotation found for this project.','error'); return; }
+  if(!verified.length){ toast('Invoice can only be generated after verified payment.','error'); return; }
+  if(!window.jspdf?.jsPDF){ toast('PDF library not loaded.','error'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const paid = verified.reduce((s,x)=>s+x.amount,0);
+  const balance = Math.max(0, q.total - paid);
+  const invNo = 'INV-'+p.ref.replace('EBG-','')+'-'+String(Date.now()).slice(-4);
+  doc.setFillColor(8,8,8); doc.rect(0,0,210,42,'F');
+  doc.setTextColor(245,184,0); doc.setFont('helvetica','bold'); doc.setFontSize(22); doc.text('EBELTECHS GRAPHIX',20,20);
+  doc.setFontSize(9); doc.setTextColor(255,255,255); doc.text('WHERE INNOVATION MEETS DESIGN.',20,28);
+  doc.setFillColor(245,184,0); doc.rect(0,42,210,2.5,'F');
+  doc.setTextColor(0,0,0); doc.setFontSize(16); doc.text('INVOICE',20,62);
+  doc.setFontSize(10);
+  doc.text(`Invoice No: ${invNo}`,20,72);
+  doc.text(`Issue Date: ${fmtDate(now())}`,20,79);
+  doc.text(`Customer: ${u.name}`,20,86);
+  doc.text(`Email: ${u.email}`,20,93);
+  doc.text(`Project: ${p.title}`,20,100);
+  doc.text(`Project Ref: ${p.ref}`,20,107);
+  let y=122;
+  doc.setFillColor(20,20,20); doc.setTextColor(255,255,255); doc.rect(20,y-6,170,8,'F');
+  doc.text('Service',22,y); doc.text('Qty',120,y); doc.text('Rate',142,y); doc.text('Amount',166,y);
+  y+=10; doc.setTextColor(0,0,0);
+  q.items.forEach(item=>{
+    doc.text(doc.splitTextToSize(item.desc,92),22,y);
+    doc.text(String(item.qty),120,y); doc.text(fmtMoney(item.rate),142,y); doc.text(fmtMoney(item.amount),166,y);
+    y+=9;
+  });
+  y+=4; doc.setDrawColor(200); doc.line(20,y,190,y); y+=8;
+  doc.setFont('helvetica','bold');
+  doc.text('Total Quoted: '+fmtMoney(q.total),130,y); y+=7;
+  doc.text('Amount Paid: '+fmtMoney(paid),130,y); y+=7;
+  doc.text('Outstanding Balance: '+fmtMoney(balance),130,y); y+=7;
+  doc.text('Payment Status: '+(balance<=0?'PAID':'PARTIALLY PAID'),130,y);
+  y+=16; doc.setFont('helvetica','normal'); doc.setFontSize(9);
+  doc.text('Verified payments:',20,y); y+=6;
+  verified.forEach(v=>{ doc.text(`${v.ref} – ${fmtMoney(v.amount)} – ${fmtDate(v.verifiedAt||v.createdAt)}`,22,y); y+=5; });
+  doc.text('Thank you for choosing EBELTECHS GRAPHIX.',20,y+10);
+  doc.save(`${invNo}.pdf`);
+  closeModal(); toast('Invoice PDF generated.');
+}
+function downloadReceiptPDF(paymentId){
+  const pay = state.payments.find(p=>p.id===paymentId);
+  if(!pay || pay.status!=='verified'){ toast('Receipt available only for verified payments.','error'); return; }
+  if(!window.jspdf?.jsPDF){ toast('PDF library not loaded.','error'); return; }
+  const u = currentUser();
+  const proj = state.projects.find(p=>p.id===pay.projectId);
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFillColor(8,8,8); doc.rect(0,0,210,42,'F');
+  doc.setTextColor(245,184,0); doc.setFont('helvetica','bold'); doc.setFontSize(22); doc.text('EBELTECHS GRAPHIX',20,20);
+  doc.setFontSize(9); doc.setTextColor(255,255,255); doc.text('PAYMENT RECEIPT',20,28);
+  doc.setFillColor(245,184,0); doc.rect(0,42,210,2.5,'F');
+  doc.setTextColor(0,0,0); doc.setFontSize(14); doc.text('OFFICIAL PAYMENT RECEIPT',20,64);
+  doc.setFontSize(10);
+  doc.text(`Receipt No: ${pay.receiptNo||pay.ref}`,20,78);
+  doc.text(`Payment Reference: ${pay.ref}`,20,85);
+  doc.text(`Date: ${fmtDate(pay.verifiedAt||pay.createdAt)}`,20,92);
+  doc.text(`Received From: ${u.name}`,20,99);
+  doc.text(`Project: ${proj?.title||'—'}`,20,106);
+  doc.text(`Amount Paid: ${fmtMoney(pay.amount)}`,20,113);
+  doc.text(`Payment Method: ${pay.method}`,20,120);
+  doc.text(`Phone: ${pay.phone||'—'}`,20,127);
+  doc.setFont('helvetica','bold'); doc.setTextColor(0,120,0);
+  doc.text('STATUS: VERIFIED / PAID',20,145);
+  doc.setTextColor(0,0,0); doc.setFont('helvetica','normal'); doc.setFontSize(9);
+  doc.text('This receipt confirms that the above payment has been verified by EBELTECHS GRAPHIX administration.',20,160);
+  doc.save(`Receipt-${pay.receiptNo||pay.ref}.pdf`);
+  toast('Receipt downloaded.');
+}
+
+/* ---------- MESSAGES ---------- */
+function renderMessages(projectId){
+  const u = currentUser();
+  if(projectId) state.currentMessageProject = projectId;
+  let active = state.currentMessageProject || 'general';
+  const projectsWithMsgs = new Set(state.messages.filter(m=>m.userId===u.id && m.projectId).map(m=>m.projectId));
+  const convs = [{id:'general',title:'General Enquiry'},...state.projects.filter(p=>p.userId===u.id && (projectsWithMsgs.has(p.id)||true)).map(p=>({id:p.id,title:p.title}))];
+  if(!convs.some(c=>c.id===active)) active='general';
+  const msgs = state.messages.filter(m=>m.userId===u.id && (active==='general'? m.projectId===null : m.projectId===active));
+  // mark admin messages read for this conversation
+  let changed = false;
+  msgs.forEach(m=>{ if(m.sender==='admin' && !m.readByCustomer){ m.readByCustomer=true; changed=true; } });
+  if(changed){ saveState(); updateBadges(); }
+  const activeProject = state.projects.find(p=>p.id===active);
+  $('#content').innerHTML = `
+    <div class="card">
+      <div class="card-title"><h3>Messages</h3>
+        <button class="btn btn-ghost btn-sm" onclick="navigate('support')"><i class="fas fa-circle-question"></i> Support</button></div>
+      <div class="chat-layout">
+        <div class="conversation-list">
+          ${convs.map(c=>{
+            const last = state.messages.filter(m=>m.userId===u.id && (c.id==='general'?m.projectId===null:m.projectId===c.id)).sort((a,b)=>b.timestamp-a.timestamp)[0];
+            const unread = state.messages.some(m=>m.userId===u.id && m.sender==='admin' && !m.readByCustomer && (c.id==='general'?m.projectId===null:m.projectId===c.id));
+            return `<div class="conv-item ${active===c.id?'active':''}" onclick="state.currentMessageProject='${c.id}';renderMessages()">
+              <h5>${escapeHtml(c.title)} ${unread?'<span style="color:var(--gold);font-size:10px">●</span>':''}</h5>
+              <p>${last?escapeHtml(last.text.slice(0,42)):'No messages yet'}</p>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="chat-panel">
+          <div class="chat-head">
+            <div><h4>${escapeHtml(activeProject?.title || 'General Enquiry')}</h4>
+              <span>${activeProject?escapeHtml(activeProject.ref):'EBELTECHS GRAPHIX Support'}</span></div>
+            ${activeProject?`<button class="btn btn-outline btn-sm" onclick="navigate('track','${activeProject.id}')"><i class="fas fa-diagram-project"></i> Track Project</button>`:''}
+          </div>
+          <div class="chat-body" id="chatBody">
+            ${msgs.length?msgs.map(m=>`<div class="msg ${m.sender}">
+              <div>${escapeHtml(m.text)}</div>
+              ${m.attachments?.length?m.attachments.map(a=>`<a class="attachment" onclick="downloadDataUrl('${a.name}','${a.dataUrl||''}')"><i class="fas fa-paperclip"></i>${escapeHtml(a.name)}</a>`).join(''):''}
+              <span class="meta">${fmtDateTime(m.timestamp)} · ${m.sender==='customer'?escapeHtml(m.status||'sent'):'Design Team'}</span>
+            </div>`).join(''):`<div class="empty-state" style="padding:40px"><i class="fas fa-comments"></i><h4>No messages yet</h4><p>Start the conversation with our design team.</p></div>`}
+          </div>
+          <div class="chat-input">
+            <label class="icon-btn" title="Attach file"><i class="fas fa-paperclip"></i>
+              <input type="file" id="msgAttachment" style="display:none" onchange="previewAttachmentName(this)"></label>
+            <input type="text" id="msgInput" placeholder="Type your message..." onkeydown="if(event.key==='Enter') sendMessageFromUI()">
+            <button class="btn btn-gold btn-sm" onclick="sendMessageFromUI()"><i class="fas fa-paper-plane"></i> Send</button>
+          </div>
+          <div style="padding:0 12px 10px;font-size:10px;color:var(--muted)" id="attachmentName"></div>
+        </div>
+      </div>
+    </div>
+  `;
+  const body = $('#chatBody'); if(body) body.scrollTop = body.scrollHeight;
+}
+function previewAttachmentName(input){
+  const el = $('#attachmentName');
+  if(input.files?.[0]) el.textContent = 'Attachment ready: '+input.files[0].name;
+  else el.textContent = '';
+}
+async function sendMessageFromUI(){
+  const u = currentUser();
+  const input = $('#msgInput');
+  const text = input.value.trim();
+  const fileInput = $('#msgAttachment');
+  const file = fileInput?.files?.[0] || null;
+  if(!text && !file){ toast('Type a message or attach a file.','error'); return; }
+  const active = state.currentMessageProject || 'general';
+  const projectId = active==='general'? null : active;
+  let attachments = [];
+  if(file){
+    const data = await readFile(file);
+    if(data) attachments = [{name:data.name,dataUrl:data.dataUrl,type:data.type}];
+  }
+  const msg = addMessage(u.id,projectId,'customer',text||'(Attachment)',attachments);
+  input.value = ''; if(fileInput) fileInput.value = '';
+  saveState(); updateBadges(); renderMessages();
+  setTimeout(()=>{
+    const m = state.messages.find(x=>x.id===msg.id);
+    if(m && m.status==='sent'){ m.status='delivered'; saveState(); if(state.currentPage==='messages') renderMessages(); }
+  },700);
+}
+function addMessage(userId,projectId,sender,text,attachments=[]){
+  const msg = {id:uid('m'),projectId,userId,sender,text,attachments,timestamp:now(),
+    status: sender==='customer'?'sent':'delivered', readByCustomer: sender==='admin'?false:true};
+  state.messages.push(msg);
+  return msg;
+}
+function downloadDataUrl(name,dataUrl){
+  if(!dataUrl){ toast('File preview not available in this demo.','error'); return; }
+  const a = document.createElement('a'); a.href=dataUrl; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- FILES ---------- */
+function renderFiles(category){
+  const u = currentUser();
+  const cats = ['All','Uploaded References','Work in Progress','Design Previews','Approved Designs','Final Deliverables','Previous Projects'];
+  let active = category || state.currentFileCategory || 'All';
+  state.currentFileCategory = active;
+  const files = state.files.filter(f=>f.userId===u.id).filter(f=>active==='All'?true:f.category===active).sort((a,b)=>b.uploadedAt-a.uploadedAt);
+  $('#content').innerHTML = `
+    <div class="card">
+      <div class="card-title"><h3>My Files & Designs</h3>
+        <button class="btn btn-gold btn-sm" onclick="openUploadReferenceModal()"><i class="fas fa-cloud-arrow-up"></i> Upload Reference</button></div>
+      <div class="filter-tabs">
+        ${cats.map(c=>`<button class="filter-tab ${active===c?'active':''}" onclick="renderFiles('${c}')">${c}</button>`).join('')}
+      </div>
+      ${files.length?`<div class="files-grid">
+        ${files.map(f=>`<div class="file-card">
+          <div class="file-preview">${f.type.startsWith('image/')&&f.dataUrl?`<img src="${f.dataUrl}" alt="">`:`<i class="fas fa-file"></i>`}</div>
+          <div class="file-info">
+            <h5>${escapeHtml(f.name)}</h5>
+            <p>${escapeHtml(f.category)} · ${escapeHtml(state.projects.find(p=>p.id===f.projectId)?.title||'General')} · ${fmtDate(f.uploadedAt)}</p>
+            <div class="file-actions">
+              <button class="btn btn-ghost btn-sm" onclick="previewFile('${f.id}')"><i class="fas fa-eye"></i></button>
+              <button class="btn btn-gold btn-sm" onclick="downloadFile('${f.id}')"><i class="fas fa-download"></i> Download</button>
+            </div>
+          </div>
+        </div>`).join('')}
+      </div>`:`<div class="empty-state"><i class="fas fa-folder-open"></i><h4>No files in this category</h4><p>Upload reference materials or wait for design previews.</p></div>`}
+    </div>
+  `;
+}
+function previewFile(fid){
+  const f = state.files.find(x=>x.id===fid); if(!f) return;
+  openModal(`<div class="modal-card wide">
+    <h3><i class="fas fa-eye"></i>${escapeHtml(f.name)}</h3>
+    <p>${escapeHtml(f.category)} · ${fmtDate(f.uploadedAt)}</p>
+    <div style="background:#0a0a0a;border:1px solid #2a2a2a;border-radius:12px;padding:12px;text-align:center;min-height:220px;display:flex;align-items:center;justify-content:center">
+      ${f.type.startsWith('image/')&&f.dataUrl?`<img src="${f.dataUrl}" style="max-width:100%;max-height:420px;border-radius:8px">`:`<div style="color:var(--muted)"><i class="fas fa-file" style="font-size:44px;display:block;margin-bottom:10px;color:var(--gold)"></i>Preview not available for this file type.</div>`}
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Close</button>
+      <button class="btn btn-gold" onclick="downloadFile('${f.id}')"><i class="fas fa-download"></i> Download</button>
+    </div>
+  </div>`);
+}
+function downloadFile(fid){
+  const f = state.files.find(x=>x.id===fid); if(!f) return;
+  if(!f.dataUrl){ toast('File data not available in demo.','error'); return; }
+  const a = document.createElement('a'); a.href=f.dataUrl; a.download=f.name; document.body.appendChild(a); a.click(); a.remove();
+  toast('Downloading '+f.name);
+}
+function openUploadReferenceModal(){
+  const u = currentUser();
+  const projects = state.projects.filter(p=>p.userId===u.id);
+  openModal(`<div class="modal-card">
+    <h3><i class="fas fa-cloud-arrow-up"></i>Upload Reference Material</h3>
+    <p>Upload images, PDFs or documents to help our designers understand your requirements.</p>
+    <div class="form-group"><label>Link to Project (optional)</label>
+      <select class="form-control" id="refProject">
+        <option value="">General / No specific project</option>
+        ${projects.map(p=>`<option value="${p.id}">${escapeHtml(p.title)} (${escapeHtml(p.ref)})</option>`).join('')}
+      </select></div>
+    <div class="form-group"><label>Choose File</label>
+      <input class="form-control" type="file" id="refFile" accept="image/*,.pdf,.doc,.docx,.zip"></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-gold" onclick="uploadReferenceFromModal()"><i class="fas fa-upload"></i> Upload</button></div>
+  </div>`);
+}
+async function uploadReferenceFromModal(){
+  const u = currentUser();
+  const projectId = $('#refProject').value || null;
+  const file = $('#refFile').files?.[0];
+  if(!file){ toast('Please choose a file to upload.','error'); return; }
+  const data = await readFile(file);
+  if(!data){ toast('Could not read file.','error'); return; }
+  state.files.push({
+    id:uid('f'), projectId, userId:u.id, name:data.name, category:'Uploaded References',
+    type:data.type, size:data.size, dataUrl:data.dataUrl, uploadedAt:now()
+  });
+  addNotification(u.id,'file','Reference Uploaded',`Your file "${data.name}" has been uploaded successfully.`,projectId);
+  saveState(); closeModal(); renderFiles();
+  toast('Reference material uploaded.');
+}
+
+/* ---------- REVISION ---------- */
+function renderRevision(projectId){
+  const u = currentUser();
+  const projects = state.projects.filter(p=>p.userId===u.id && !['Completed','Cancelled'].includes(p.status));
+  const preselect = projectId || state.currentTrackProjectId || '';
+  $('#content').innerHTML = `
+    <div class="card">
+      <div class="card-title"><h3>Request a Revision</h3>
+        <button class="btn btn-outline btn-sm" onclick="navigate('projects')"><i class="fas fa-arrow-left"></i> Back</button></div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:18px">Tell us what you'd like changed. Our team will review your revision request and update the project status.</p>
+      ${projects.length?`<form id="revisionForm" onsubmit="submitRevision(event)">
+        <div class="form-grid">
+          <div class="form-group full"><label>Select Project <span class="req">*</span></label>
+            <select class="form-control" id="revProject" required>
+              <option value="">Choose a project...</option>
+              ${projects.map(p=>`<option value="${p.id}" ${p.id===preselect?'selected':''}>${escapeHtml(p.title)} (${escapeHtml(p.ref)})</option>`).join('')}
+            </select></div>
+          <div class="form-group full"><label>Description of Requested Changes <span class="req">*</span></label>
+            <textarea class="form-control" id="revDesc" placeholder="Explain the changes you need..." required></textarea></div>
+          <div class="form-group full"><label>Specific Areas to Modify</label>
+            <input class="form-control" id="revAreas" placeholder="e.g. Colour palette, typography, logo spacing"></div>
+          <div class="form-group full"><label>Reference Image Upload</label>
+            <div class="file-drop"><input type="file" id="revFile" accept="image/*,.pdf"></div></div>
+          <div class="form-group full"><label>Additional Instructions</label>
+            <textarea class="form-control" id="revInstructions" placeholder="Any other instructions..."></textarea></div>
+        </div>
+        <div class="action-row">
+          <button type="submit" class="btn btn-gold"><i class="fas fa-rotate"></i> Submit Revision</button>
+          <button type="button" class="btn btn-outline" onclick="navigate('projects')">Cancel</button>
+        </div>
+      </form>`:`<div class="empty-state"><i class="fas fa-rotate"></i><h4>No eligible projects</h4><p>Revision requests can be made on active or in-progress projects.</p></div>`}
+    </div>
+  `;
+}
+async function submitRevision(e){
+  e.preventDefault();
+  const u = currentUser();
+  const projectId = $('#revProject').value;
+  const desc = $('#revDesc').value.trim();
+  if(!projectId || !desc){ toast('Please select a project and describe the changes.','error'); return; }
+  const p = state.projects.find(x=>x.id===projectId && x.userId===u.id); if(!p) return;
+  const files = [];
+  const fileInput = $('#revFile');
+  if(fileInput.files?.[0]){
+    const data = await readFile(fileInput.files[0]);
+    if(data){ files.push({name:data.name,dataUrl:data.dataUrl,type:data.type});
+      state.files.push({id:uid('f'),projectId,userId:u.id,name:data.name,category:'Uploaded References',type:data.type,size:data.size,dataUrl:data.dataUrl,uploadedAt:now()});
+    }
+  }
+  const rev = {id:uid('r'),description:desc,areas:$('#revAreas').value.trim(),
+    instructions:$('#revInstructions').value.trim(),files,createdAt:now(),status:'pending'};
+  p.revisionRequests = p.revisionRequests || []; p.revisionRequests.push(rev);
+  p.status='Under Revision'; p.progress=75; ensureTimeline(p);
+  const done=7;
+  p.timeline = TIMELINE_STEPS.map((s,i)=>({step:s,done:i<done,date:i<done?(p.timeline[i]?.date||now()):null}));
+  addNotification(u.id,'revision','Revision Request Submitted',`Your revision request for "${p.title}" has been received.`,p.id);
+  addActivity('Revision requested: '+p.title);
+  saveState(); updateBadges();
+  toast('Revision request submitted. Project status updated to Under Revision.');
+  navigate('track',p.id);
+}
+
+/* ---------- NOTIFICATIONS ---------- */
+function renderNotifications(){
+  const u = currentUser();
+  const list = state.notifications.filter(n=>n.userId===u.id).sort((a,b)=>b.createdAt-a.createdAt);
+  $('#content').innerHTML = `
+    <div class="card">
+      <div class="card-title"><h3>Notifications</h3>
+        <button class="btn btn-ghost btn-sm" onclick="markAllNotificationsRead()"><i class="fas fa-check-double"></i> Mark All Read</button></div>
+      ${list.length?list.map(n=>`<div class="notif-item ${n.read?'':'unread'}">
+        <div class="notif-icon"><i class="fas ${notifIcon(n.type)}"></i></div>
+        <div class="notif-body">
+          <h5>${escapeHtml(n.title)}</h5>
+          <p>${escapeHtml(n.message)}</p>
+          <span class="time">${fmtDateTime(n.createdAt)}</span>
+        </div>
+        <div class="notif-actions">
+          ${n.projectId?`<button class="btn btn-gold btn-sm" onclick="openNotification('${n.id}','${n.projectId}')">View Project</button>`:''}
+          ${!n.read?`<button class="btn btn-outline btn-sm" onclick="markNotificationRead('${n.id}')">Mark Read</button>`:''}
+        </div>
+      </div>`).join(''):`<div class="empty-state"><i class="fas fa-bell"></i><h4>No notifications</h4><p>You're all caught up.</p></div>`}
+    </div>
+  `;
+}
+function notifIcon(type){
+  return {project:'fa-folder-plus',quotation:'fa-file-invoice-dollar',payment:'fa-credit-card',
+    status:'fa-arrows-rotate',message:'fa-comment-dots',file:'fa-file-arrow-down',revision:'fa-rotate'}[type] || 'fa-bell';
+}
+function markNotificationRead(id){
+  const n = state.notifications.find(x=>x.id===id); if(n) n.read=true;
+  saveState(); updateBadges(); renderNotifications();
+}
+function markAllNotificationsRead(){
+  const u = currentUser();
+  state.notifications.filter(n=>n.userId===u.id).forEach(n=>n.read=true);
+  saveState(); updateBadges(); renderNotifications(); toast('All notifications marked as read.');
+}
+function openNotification(nid,projectId){
+  markNotificationRead(nid);
+  navigate('track',projectId);
+}
+function addNotification(userId,type,title,message,projectId=null){
+  state.notifications.push({id:uid('n'),userId,type,title,message,projectId,read:false,createdAt:now()});
+  updateBadges();
+}
+function addActivity(text){
+  state.activityLog = state.activityLog || [];
+  state.activityLog.push({text,time:now()});
+  if(state.activityLog.length>200) state.activityLog.shift();
+}
+
+/* ---------- PROFILE ---------- */
+function renderProfile(){
+  const u = currentUser();
+  $('#content').innerHTML = `
+    <div class="card">
+      <div class="card-title"><h3>Profile & Account Settings</h3>
+        <button class="btn btn-danger btn-sm" onclick="logout()"><i class="fas fa-right-from-bracket"></i> Logout</button></div>
+      <form id="profileForm" onsubmit="saveProfile(event)">
+        <div class="form-grid">
+          <div class="form-group"><label>Full Name</label>
+            <input class="form-control" id="pf-name" value="${escapeHtml(u.name)}" required></div>
+          <div class="form-group"><label>Email Address</label>
+            <input class="form-control" id="pf-email" type="email" value="${escapeHtml(u.email)}" required></div>
+          <div class="form-group"><label>Phone Number</label>
+            <input class="form-control" id="pf-phone" value="${escapeHtml(u.phone)}" required></div>
+          <div class="form-group"><label>Company / Organisation</label>
+            <input class="form-control" id="pf-company" value="${escapeHtml(u.company||'')}"></div>
+          <div class="form-group full"><label>Profile Picture</label>
+            <div style="display:flex;align-items:center;gap:14px">
+              <div class="avatar" style="width:58px;height:58px;flex:0 0 58px">${u.avatar?`<img src="${u.avatar}">`:u.name.split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase()}</div>
+              <input type="file" id="pf-avatar" accept="image/*">
+            </div></div>
+          <div class="form-group full"><label>Billing Address</label>
+            <input class="form-control" id="pf-address" value="${escapeHtml(u.billing?.address||'')}" placeholder="Street, building, P.O. Box"></div>
+          <div class="form-group"><label>City / Town</label>
+            <input class="form-control" id="pf-city" value="${escapeHtml(u.billing?.city||'')}"></div>
+          <div class="form-group"><label>Country</label>
+            <input class="form-control" id="pf-country" value="${escapeHtml(u.billing?.country||'Kenya')}"></div>
+        </div>
+        <h4 style="font-size:13px;margin:20px 0 10px;color:var(--gold)"><i class="fas fa-bell"></i> Notification Preferences</h4>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:12px">
+          <label><input type="checkbox" id="pf-emailnotif" ${u.notifPrefs?.email?'checked':''}> Email Updates</label>
+          <label><input type="checkbox" id="pf-smsnotif" ${u.notifPrefs?.sms?'checked':''}> SMS Alerts</label>
+          <label><input type="checkbox" id="pf-pushnotif" ${u.notifPrefs?.push?'checked':''}> In-App Notifications</label>
+        </div>
+        <h4 style="font-size:13px;margin:20px 0 10px;color:var(--gold)"><i class="fas fa-lock"></i> Security</h4>
+        <div class="form-grid">
+          <div class="form-group"><label>Current Password</label><input class="form-control" id="pf-curpw" type="password" placeholder="Leave blank to keep current"></div>
+          <div class="form-group"><label>New Password</label><input class="form-control" id="pf-newpw" type="password" placeholder="Minimum 6 characters"></div>
+          <div class="form-group"><label>Confirm New Password</label><input class="form-control" id="pf-confpw" type="password"></div>
+          <div class="form-group"><label style="display:flex;align-items:center;gap:8px;margin-top:24px"><input type="checkbox" id="pf-2fa" ${u.twoFactor?'checked':''}> Enable Two-Factor Authentication (demo)</label></div>
+        </div>
+        <div class="action-row">
+          <button type="submit" class="btn btn-gold"><i class="fas fa-floppy-disk"></i> Save Changes</button>
+          <button type="button" class="btn btn-outline" onclick="renderProfile()">Reset</button>
+        </div>
+      </form>
+    </div>
+  `;
+}
+async function saveProfile(e){
+  e.preventDefault();
+  const u = currentUser();
+  const name = $('#pf-name').value.trim();
+  const email = $('#pf-email').value.trim();
+  const phone = $('#pf-phone').value.trim();
+  if(!name || !email || !phone){ toast('Name, email and phone are required.','error'); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast('Enter a valid email address.','error'); return; }
+  if(state.users.some(x=>x.id!==u.id && x.email.toLowerCase()===email.toLowerCase())){ toast('Email already in use.','error'); return; }
+  const accounts = siteUsers();
+  const account = accounts.find(x=>(x.email||'').toLowerCase()===u.email.toLowerCase());
+  if(accounts.some(x=>x!==account && (x.email||'').toLowerCase()===email.toLowerCase())){ toast('Email already in use.','error'); return; }
+  const cur = $('#pf-curpw').value, np = $('#pf-newpw').value, cf = $('#pf-confpw').value;
+  if(np){
+    if(np.length<6){ toast('New password must be at least 6 characters.','error'); return; }
+    if(np!==cf){ toast('New passwords do not match.','error'); return; }
+    if(!account || cur!==account.password){ toast('Current password is incorrect.','error'); return; }
+  }
+  u.name=name; u.email=email; u.phone=phone; u.company=$('#pf-company').value.trim();
+  u.billing = {address:$('#pf-address').value.trim(),city:$('#pf-city').value.trim(),country:$('#pf-country').value.trim()||'Kenya'};
+  u.notifPrefs = {email:$('#pf-emailnotif').checked,sms:$('#pf-smsnotif').checked,push:$('#pf-pushnotif').checked};
+  u.twoFactor = $('#pf-2fa').checked;
+  const avatarFile = $('#pf-avatar').files?.[0];
+  if(avatarFile){ const data = await readFile(avatarFile); if(data?.dataUrl) u.avatar = data.dataUrl; }
+  if(account){
+    account.name=name; account.email=email; if(np) account.password=np;
+    localStorage.setItem('ebeltechs_users', JSON.stringify(accounts));
+    localStorage.setItem('ebeltechs_customer_email', email);
+    localStorage.setItem('ebeltechs_customer_name', name);
+    checkCustomerAuth();
+  }
+  saveState(); renderTopbar(); renderProfile();
+  toast('Profile updated successfully.');
+}
+
+/* ---------- SUPPORT ---------- */
+function renderSupport(){
+  const u = currentUser();
+  const faqs = [
+    ['How do I submit a design request?','Go to Request Design, complete the brief and upload references. You will receive a project reference number immediately.'],
+    ['How does project tracking work?','Open My Projects and click View Details on any project. The timeline shows every milestone with dates and current progress.'],
+    ['How do payments work?','Once you accept a quotation, you can pay via M-Pesa. Payments remain pending until administrator verification.'],
+    ['What is your revision policy?','Active projects include revisions. Use Revision Request to describe changes. Additional revisions may attract a fee.'],
+    ['How will I receive final files?','Final deliverables are uploaded to My Files under Final Deliverables. You can preview and download them.'],
+    ['How do I contact support?','Use the form below or WhatsApp us on +254 758 992 6356.']
+  ];
+  $('#content').innerHTML = `
+    <div class="card" style="margin-bottom:18px">
+      <div class="card-title"><h3>Help & Support</h3>
+        <button class="btn btn-gold btn-sm" onclick="openWhatsApp()"><i class="fab fa-whatsapp"></i> WhatsApp Support</button></div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:16px">Find answers to common questions or send us a support request.</p>
+      ${faqs.map(([q,a],i)=>`<div class="card" style="margin-bottom:10px;padding:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="this.nextElementSibling.classList.toggle('hidden')">
+          <b style="font-size:12.5px">${escapeHtml(q)}</b><i class="fas fa-chevron-down" style="color:var(--gold);font-size:11px"></i></div>
+        <div class="hidden" style="font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:8px">${escapeHtml(a)}</div>
+      </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title"><h3>Contact Support</h3></div>
+      <form id="supportForm" onsubmit="submitSupport(event)">
+        <div class="form-grid">
+          <div class="form-group"><label>Subject <span class="req">*</span></label>
+            <input class="form-control" id="supSubject" placeholder="Brief subject" required></div>
+          <div class="form-group"><label>Category</label>
+            <select class="form-control" id="supCategory">
+              <option>Project Question</option><option>Payment Issue</option><option>Revision Request</option>
+              <option>Technical Issue</option><option>Billing</option><option>Other</option>
+            </select></div>
+          <div class="form-group full"><label>Message <span class="req">*</span></label>
+            <textarea class="form-control" id="supMessage" placeholder="Describe your issue..." required></textarea></div>
+        </div>
+        <div class="action-row">
+          <button type="submit" class="btn btn-gold"><i class="fas fa-paper-plane"></i> Submit Support Request</button>
+          <button type="button" class="btn btn-outline" onclick="openWhatsApp()"><i class="fab fa-whatsapp"></i> Chat on WhatsApp</button>
+        </div>
+      </form>
+      <div style="font-size:10.5px;color:var(--muted);margin-top:16px;padding:12px;border:1px dashed #333;border-radius:10px">
+        <i class="fas fa-envelope" style="color:var(--gold)"></i> Email: support@ebeltechsgraphix.com · 
+        <i class="fas fa-phone" style="color:var(--gold);margin-left:8px"></i> +254 758 992 6356
+      </div>
+    </div>
+  `;
+}
+function openWhatsApp(){
+  window.open('https://wa.me/2547589926356?text='+encodeURIComponent('Hello EBELTECHS GRAPHIX, I need support with my customer dashboard.'),'_blank');
+}
+function submitSupport(e){
+  e.preventDefault();
+  const u = currentUser();
+  const subject = $('#supSubject').value.trim();
+  const message = $('#supMessage').value.trim();
+  if(!subject || !message){ toast('Please complete subject and message.','error'); return; }
+  state.tickets = state.tickets || [];
+  state.tickets.push({id:uid('t'),userId:u.id,subject,category:$('#supCategory').value,message,status:'open',createdAt:now()});
+  addNotification(u.id,'message','Support Request Submitted',`Your support request "${subject}" has been received.`,null);
+  saveState(); updateBadges();
+  $('#supSubject').value=''; $('#supMessage').value='';
+  toast('Support request submitted. We will respond within 24 hours.');
+}
+
+/* ---------- ADMIN DEMO (synchronization simulation) ---------- */
+function renderAdmin(){
+  const projects = state.projects.filter(p=>p.userId===state.session?.userId);
+  if(!state.adminSelectedProjectId || !projects.some(p=>p.id===state.adminSelectedProjectId)){
+    state.adminSelectedProjectId = projects[0]?.id || null;
+  }
+  const sel = projects.find(p=>p.id===state.adminSelectedProjectId);
+  const pendingPays = state.payments.filter(p=>p.status==='pending_verification');
+  $('#content').innerHTML = `
+    <div class="card">
+      <div class="card-title"><h3>Administrator Demo Panel</h3>
+        <button class="btn btn-danger btn-sm" onclick="resetDemoData()"><i class="fas fa-rotate-left"></i> Reset Demo Data</button></div>
+      <div class="admin-banner"><i class="fas fa-flask"></i> This panel simulates the EBELTECHS GRAPHIX administration dashboard. Actions here update the customer dashboard in real time (localStorage).</div>
+      <div class="admin-grid">
+        <div class="card">
+          <div class="card-title"><h3>Project Management</h3></div>
+          <div class="form-group"><label>Select Project</label>
+            <select class="form-control" id="adminProjectSelect" onchange="state.adminSelectedProjectId=this.value;renderAdmin()">
+              ${projects.map(p=>`<option value="${p.id}" ${p.id===state.adminSelectedProjectId?'selected':''}>${escapeHtml(p.title)} (${escapeHtml(p.ref)})</option>`).join('')}
+            </select></div>
+          <div class="form-group"><label>Project Status</label>
+            <select class="form-control" id="adminStatusSelect">
+              ${['Pending Review','Awaiting Quotation','Awaiting Customer Approval','In Progress','Under Revision','Completed','Cancelled'].map(s=>`<option ${sel?.status===s?'selected':''}>${s}</option>`).join('')}
+            </select></div>
+          <button class="btn btn-gold btn-sm btn-block" onclick="adminUpdateStatusFromUI()"><i class="fas fa-arrows-rotate"></i> Update Status & Notify Customer</button>
+          <div class="form-group" style="margin-top:14px"><label>Assign Designer</label>
+            <select class="form-control" id="adminDesignerSelect">
+              ${['Unassigned','James K.','Faith W.','Brian O.','Admin'].map(d=>`<option ${sel?.designer===d?'selected':''}>${d}</option>`).join('')}
+            </select></div>
+          <button class="btn btn-ghost btn-sm btn-block" onclick="adminAssignDesignerFromUI()"><i class="fas fa-user-pen"></i> Assign Designer</button>
+          <div class="form-group" style="margin-top:14px"><label>Progress: <span id="adminProgressVal">${sel?.progress||0}%</span></label>
+            <input type="range" id="adminProgressRange" min="0" max="100" value="${sel?.progress||0}" style="width:100%" oninput="$('#adminProgressVal').textContent=this.value+'%'"></div>
+          <button class="btn btn-ghost btn-sm btn-block" onclick="adminUpdateProgressFromUI()"><i class="fas fa-chart-line"></i> Update Progress</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><h3>Prepare Quotation</h3></div>
+          <div class="form-group"><label>Service Description</label>
+            <input class="form-control" id="adminQDesc" placeholder="e.g. Logo Design Package"></div>
+          <div class="form-grid">
+            <div class="form-group"><label>Quantity</label><input class="form-control" id="adminQQty" type="number" value="1" min="1"></div>
+            <div class="form-group"><label>Unit Price (KSh)</label><input class="form-control" id="adminQRate" type="number" value="25000" min="1"></div>
+          </div>
+          <div class="form-group"><label>Payment Terms</label>
+            <input class="form-control" id="adminQTerms" value="50% deposit, 50% on delivery"></div>
+          <button class="btn btn-gold btn-sm btn-block" onclick="adminCreateQuotationFromUI()"><i class="fas fa-file-invoice-dollar"></i> Send Quotation to Customer</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><h3>Send Message</h3></div>
+          <div class="form-group"><label>Message to Customer</label>
+            <textarea class="form-control" id="adminMsgText" placeholder="Type update message..."></textarea></div>
+          <button class="btn btn-gold btn-sm btn-block" onclick="adminSendMessageFromUI()"><i class="fas fa-paper-plane"></i> Send as Admin</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><h3>Upload Design File</h3></div>
+          <div class="form-group"><label>File Category</label>
+            <select class="form-control" id="adminFileCategory">
+              <option>Work in Progress</option><option>Design Previews</option>
+              <option>Approved Designs</option><option>Final Deliverables</option>
+            </select></div>
+          <div class="form-group"><label>Choose File</label>
+            <input class="form-control" type="file" id="adminFileInput" accept="image/*,.pdf"></div>
+          <button class="btn btn-gold btn-sm btn-block" onclick="adminUploadFromUI()"><i class="fas fa-cloud-arrow-up"></i> Upload & Notify Customer</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <div class="card-title"><h3>Pending Payment Verifications</h3></div>
+        ${pendingPays.length?pendingPays.map(p=>{
+          const proj = state.projects.find(x=>x.id===p.projectId);
+          return `<div class="pending-pay">
+            <div><b style="color:var(--gold)">${escapeHtml(p.ref)}</b> · ${escapeHtml(proj?.title||'—')} · ${fmtMoney(p.amount)} · ${escapeHtml(p.phone||'')}</div>
+            <button class="btn btn-gold btn-sm" onclick="adminVerifyPayment('${p.id}')"><i class="fas fa-check"></i> Verify Payment</button>
+          </div>`;
+        }).join(''):'<div style="font-size:11px;color:var(--muted)">No pending payments to verify.</div>'}
+      </div>
+    </div>
+  `;
+}
+function adminUpdateStatusFromUI(){
+  const id = $('#adminProjectSelect').value;
+  const status = $('#adminStatusSelect').value;
+  adminUpdateStatus(id,status);
+}
+function adminUpdateStatus(projectId,newStatus){
+  const p = state.projects.find(x=>x.id===projectId); if(!p) return;
+  p.status = newStatus;
+  p.progress = statusProgress(newStatus);
+  ensureTimeline(p);
+  const doneMap = {'Pending Review':1,'Awaiting Quotation':2,'Awaiting Customer Approval':3,'In Progress':5,'Under Revision':7,'Completed':10,'Cancelled':1};
+  const done = doneMap[newStatus] || 1;
+  p.timeline = TIMELINE_STEPS.map((s,i)=>({step:s,done:i<done,date:i<done?(p.timeline[i]?.date||now()):null}));
+  addNotification(p.userId,'status','Project Status Updated',`Your project "${p.title}" is now ${newStatus}.`,p.id);
+  addActivity('Admin updated status: '+p.title+' → '+newStatus);
+  saveState(); updateBadges(); renderAdmin();
+  toast('Status updated to '+newStatus+'. Customer notified.');
+}
+function adminAssignDesignerFromUI(){
+  const id = $('#adminProjectSelect').value;
+  const p = state.projects.find(x=>x.id===id); if(!p) return;
+  p.designer = $('#adminDesignerSelect').value;
+  addNotification(p.userId,'status','Designer Assigned',`${p.designer} has been assigned to "${p.title}".`,p.id);
+  saveState(); renderAdmin(); toast('Designer assigned.');
+}
+function adminUpdateProgressFromUI(){
+  const id = $('#adminProjectSelect').value;
+  const p = state.projects.find(x=>x.id===id); if(!p) return;
+  p.progress = Number($('#adminProgressRange').value);
+  addNotification(p.userId,'status','Project Progress Updated',`Progress on "${p.title}" is now ${p.progress}%.`,p.id);
+  saveState(); renderAdmin(); toast('Progress updated to '+p.progress+'%.');
+}
+function adminCreateQuotationFromUI(){
+  const id = $('#adminProjectSelect').value;
+  const p = state.projects.find(x=>x.id===id); if(!p) return;
+  const desc = $('#adminQDesc').value.trim();
+  const qty = Number($('#adminQQty').value)||1;
+  const rate = Number($('#adminQRate').value)||0;
+  const terms = $('#adminQTerms').value.trim() || '50% deposit, 50% on delivery';
+  if(!desc || rate<=0){ toast('Enter a description and valid unit price.','error'); return; }
+  const total = qty*rate;
+  const num = 'EBG-Q-'+new Date().getFullYear()+'-'+String(state.quotations.length+1).padStart(3,'0');
+  const q = {id:uid('q'),number:num,projectId:id,userId:p.userId,
+    items:[{desc,qty,rate,amount:total}],total,issuedDate:now(),expiryDate:now()+14*day,terms,status:'pending'};
+  state.quotations.push(q);
+  p.status='Awaiting Customer Approval'; p.progress=25; p.quotationId=q.id; ensureTimeline(p);
+  p.timeline = TIMELINE_STEPS.map((s,i)=>({step:s,done:i<3,date:i<3?(p.timeline[i]?.date||now()):null}));
+  addNotification(p.userId,'quotation','Quotation Available',`A quotation for "${p.title}" is ready for your review.`,p.id);
+  addActivity('Quotation prepared: '+num);
+  saveState(); updateBadges(); renderAdmin();
+  toast('Quotation sent to customer.');
+}
+function adminSendMessageFromUI(){
+  const id = $('#adminProjectSelect').value;
+  const p = state.projects.find(x=>x.id===id); if(!p) return;
+  const text = $('#adminMsgText').value.trim();
+  if(!text){ toast('Enter a message.','error'); return; }
+  addMessage(p.userId,p.id,'admin',text);
+  addNotification(p.userId,'message','New Message from Design Team',`You have a new message about "${p.title}".`,p.id);
+  $('#adminMsgText').value='';
+  saveState(); updateBadges(); renderAdmin();
+  toast('Message sent to customer.');
+}
+async function adminUploadFromUI(){
+  const id = $('#adminProjectSelect').value;
+  const p = state.projects.find(x=>x.id===id); if(!p) return;
+  const cat = $('#adminFileCategory').value;
+  const file = $('#adminFileInput').files?.[0];
+  if(!file){ toast('Choose a file to upload.','error'); return; }
+  const data = await readFile(file);
+  if(!data){ toast('Could not read file.','error'); return; }
+  state.files.push({id:uid('f'),projectId:p.id,userId:p.userId,name:data.name,category:cat,
+    type:data.type,size:data.size,dataUrl:data.dataUrl,uploadedAt:now()});
+  addNotification(p.userId,'file','New Design File',`A new ${cat.toLowerCase()} file has been uploaded for "${p.title}".`,p.id);
+  saveState(); updateBadges(); renderAdmin();
+  toast('File uploaded and customer notified.');
+}
+function adminVerifyPayment(pid){
+  const pay = state.payments.find(p=>p.id===pid); if(!pay) return;
+  if(pay.status!=='pending_verification'){ toast('Payment is not pending.','error'); return; }
+  pay.status='verified'; pay.verifiedAt=now();
+  pay.receiptNo = 'RCPT-'+String(state.payments.filter(p=>p.status==='verified').length+1).padStart(3,'0');
+  addNotification(pay.userId,'payment','Payment Verified',`Your payment of ${fmtMoney(pay.amount)} has been verified. Receipt ${pay.receiptNo} is available.`,pay.projectId);
+  addActivity('Payment verified: '+pay.ref);
+  saveState(); updateBadges(); renderAdmin();
+  toast('Payment verified. Receipt generated.');
+}
+function resetDemoData(){
+  confirmDialog('Reset Demo Data','This will restore the original demo data and log you back in as the demo customer. Continue?',()=>{
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  });
+}
+
+/* ---------- BOOT ---------- */
+
+
+Object.assign(window,{statusProgress,statusClass,currentUser,toast,openModal,closeModal,confirmDialog,confirmYes,saveState,hashPassword,readFile,svgDataUrl,buildTimeline,seedState,logout,navigate,toggleSidebar,closeSidebar,filterProjects,searchProjects,requestService,upgradePlan,updateBadges,renderTopbar,renderDashboard,openRatingInfo,buildActivityChart,projectCardHtml,timeAgo,renderNewProject,submitNewProject,emailProject,renderProjects,projectCardFullHtml,ensureTimeline,renderTrack,renderServices,renderQuotations,viewQuotation,downloadQuotationPDF,acceptQuotation,declineQuotation,requestClarification,sendClarification,getVerifiedPaid,projectBalance,getOutstandingTotal,renderPayments,openPaymentModal,updatePayAmount,submitPayment,downloadInvoiceModal,generateInvoicePDF,downloadReceiptPDF,renderMessages,previewAttachmentName,sendMessageFromUI,addMessage,downloadDataUrl,renderFiles,previewFile,downloadFile,openUploadReferenceModal,uploadReferenceFromModal,renderRevision,submitRevision,renderNotifications,notifIcon,markNotificationRead,markAllNotificationsRead,openNotification,addNotification,addActivity,renderProfile,saveProfile,renderSupport,openWhatsApp,submitSupport,renderAdmin,adminUpdateStatusFromUI,adminUpdateStatus,adminAssignDesignerFromUI,adminUpdateProgressFromUI,adminCreateQuotationFromUI,adminSendMessageFromUI,adminUploadFromUI,adminVerifyPayment,resetDemoData,$});
+Object.defineProperty(window,'state',{get:()=>state,configurable:true});
+window.openDashboard=open_;
+})();
+    </script>
+
+    <script>
         lucide.createIcons();
 
         /* =========================================================
            ROUTER
         ========================================================= */
         function router(sectionId) {
+            if (sectionId === 'workspace') {
+                if (!localStorage.getItem('ebeltechs_customer_session') || !localStorage.getItem('ebeltechs_customer_email')) sectionId = 'login';
+                else openDashboard();
+            }
             document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
 
             const mainNav = document.getElementById('main-nav');
@@ -3123,7 +5314,7 @@ Logo settings: rotation ${logoState.rot}°, scale ${logoState.scale}%, hue ${log
         }
 
         function checkCustomerAuth() {
-            const isLoggedIn = localStorage.getItem('ebeltechs_customer_session');
+            const isLoggedIn = localStorage.getItem('ebeltechs_customer_session') && localStorage.getItem('ebeltechs_customer_email');
             const guestNav = document.getElementById('guest-nav');
             const userNav = document.getElementById('user-nav');
             if (isLoggedIn) {
@@ -3171,6 +5362,7 @@ Logo settings: rotation ${logoState.rot}°, scale ${logoState.scale}%, hue ${log
                 localStorage.setItem('ebeltechs_users', JSON.stringify(users));
                 localStorage.setItem('ebeltechs_customer_session', 'true');
                 localStorage.setItem('ebeltechs_customer_name', name);
+                localStorage.setItem('ebeltechs_customer_email', email);
                 nlMessage('signup-msg', 'Account created! Welcome to EBELTECHS.', 'ok');
                 checkCustomerAuth();
                 setTimeout(() => {
@@ -3207,6 +5399,7 @@ Logo settings: rotation ${logoState.rot}°, scale ${logoState.scale}%, hue ${log
                     } catch (_) {}
                     localStorage.setItem('ebeltechs_customer_session', 'true');
                     localStorage.setItem('ebeltechs_customer_name', validUser.name);
+                    localStorage.setItem('ebeltechs_customer_email', validUser.email);
                     nlMessage('login-msg', 'Login successful! Redirecting…', 'ok');
                     checkCustomerAuth();
                     setTimeout(() => {
@@ -3265,6 +5458,7 @@ Logo settings: rotation ${logoState.rot}°, scale ${logoState.scale}%, hue ${log
         function logoutCustomer() {
             localStorage.removeItem('ebeltechs_customer_session');
             localStorage.removeItem('ebeltechs_customer_name');
+            localStorage.removeItem('ebeltechs_customer_email');
             checkCustomerAuth();
             router('home');
         }
