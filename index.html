@@ -3168,7 +3168,7 @@ async function seedState(){
   const T = now();
   const user = {
     id:'u1', name:'Ebeltravour Okello', email:'ebeltravour@gmail.com',
-    phone:'+254 758 992 6356', company:'', avatar:null, passwordHash:pwHash, role:'customer',
+    phone:'+254 758 992 636', company:'', avatar:null, passwordHash:pwHash, role:'customer',
     notifPrefs:{email:true,sms:true,push:true}, billing:{address:'',city:'',country:'Kenya'},
     twoFactor:false
   };
@@ -3218,7 +3218,7 @@ async function seedState(){
   ];
   const mkPay = (id,projectId,amount,status,daysAgo,receiptNo) => ({
     id, ref:'PAY-'+id.slice(3).toUpperCase(), projectId, userId:'u1', amount,
-    method:'M-Pesa', phone:'+254 758 992 6356', status,
+    method:'M-Pesa', phone:'+254 758 992 636', status,
     createdAt:T - daysAgo*day, verifiedAt: status==='verified' ? T - daysAgo*day + 3600000 : null,
     receiptNo: receiptNo || null
   });
@@ -4596,7 +4596,7 @@ function renderSupport(){
     ['How do payments work?','Once you accept a quotation, you can pay via M-Pesa. Payments remain pending until administrator verification.'],
     ['What is your revision policy?','Active projects include revisions. Use Revision Request to describe changes. Additional revisions may attract a fee.'],
     ['How will I receive final files?','Final deliverables are uploaded to My Files under Final Deliverables. You can preview and download them.'],
-    ['How do I contact support?','Use the form below or WhatsApp us on +254 758 992 6356.']
+    ['How do I contact support?','Use the form below or WhatsApp us on +254 758 992 636.']
   ];
   $('#content').innerHTML = `
     <div class="card" style="margin-bottom:18px">
@@ -4630,13 +4630,13 @@ function renderSupport(){
       </form>
       <div style="font-size:10.5px;color:var(--muted);margin-top:16px;padding:12px;border:1px dashed #333;border-radius:10px">
         <i class="fas fa-envelope" style="color:var(--gold)"></i> Email: support@ebeltechsgraphix.com · 
-        <i class="fas fa-phone" style="color:var(--gold);margin-left:8px"></i> +254 758 992 6356
+        <i class="fas fa-phone" style="color:var(--gold);margin-left:8px"></i> +254 758 992 636
       </div>
     </div>
   `;
 }
 function openWhatsApp(){
-  window.open('https://wa.me/2547589926356?text='+encodeURIComponent('Hello EBELTECHS GRAPHIX, I need support with my customer dashboard.'),'_blank');
+  window.open('https://wa.me/254758992636?text='+encodeURIComponent('Hello EBELTECHS GRAPHIX, I need support with my customer dashboard.'),'_blank');
 }
 function submitSupport(e){
   e.preventDefault();
